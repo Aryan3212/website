@@ -43,7 +43,7 @@
 \resumeHeading{Research \& Systems Engineer}{Independent / BRAC University}{Sep 2025 – Sep 2026}
 \begin{bullets}
     \item Engineered a 2,000-hour resumable TAR-sharded FLAC audio data pipeline in Python and PyTorch across 8 speech datasets with atomic manifest publishing, reversible amplitude-restore scaling, deterministic source-parity audits (\textless1e-3 error), and HDD-tuned 512 MiB streaming shuffle for multi-GPU NCCL DDP (\underlinedLink{https://github.com/Aryan3212/continuous-latent-autoencoder}{repo}, \underlinedLink{https://huggingface.co/spaces/aryan3212/clae-demo}{live demo}).
-    \item Built strict YAML schema validation and fixed-checkpoint paired-bootstrap evaluation tooling across reconstruction and downstream probe tasks.
+    \item Built strict YAML schema validation and fixed-checkpoint paired-bootstrap evaluation harnesses for continuous-latent speech autoencoders across reconstruction and downstream probe tasks (ASR, speaker, emotion, age).
 \end{bullets}
 \sectionsep
 \resumeHeading{Software Engineer}{Optimizely}{May 2024 – Sep 2025}
@@ -51,8 +51,8 @@
 \small{Enterprise SaaS platform serving Fortune 500 companies (Content Marketing Platform \& Digital Asset Management teams).}
 \sectionsep
 \begin{bullets}
-    \item Contributed backend, AWS CloudFront, Lambda@Edge, and DynamoDB infrastructure for the multi-tenant \underlinedLink{https://aryanrahman.dev/post/portfolio/optimizely-custom-url/}{Custom URL feature}\ on an asset delivery system handling \textbf{\textasciitilde1M requests/day}; authored file-server operational docs and the technical spec for on-demand (one-off) asset derivatives.
-    \item Resolved high-priority, SLA-bound production incidents (\textbf{\textasciitilde\$10,000} breach penalty per incident) across Kubernetes, OpenSearch, and AWS CloudWatch, including stabilizing reporting OOMKills caused by unbounded upstream JSON blobs and fixing cross-team Elasticsearch/PostgreSQL folder-rename sync drift.
+    \item Contributed backend, AWS CloudFront, Lambda@Edge, and DynamoDB infrastructure for the multi-tenant \underlinedLink{https://aryanrahman.dev/post/portfolio/optimizely-custom-url/}{Custom URL feature}\hspace{0.3em}on an asset delivery system handling \textbf{\textasciitilde1M requests/day}; authored file-server operational docs and the technical spec for on-demand (one-off) asset derivatives.
+    \item Resolved high-priority, SLA-bound production incidents (\textbf{\textasciitilde\$10,000} breach penalty per incident) across Kubernetes, OpenSearch, and AWS CloudWatch, including stabilizing reporting OOMKills in Celery workers caused by unbounded upstream JSON blobs and fixing cross-team Elasticsearch/PostgreSQL folder-rename sync drift.
     \item Owned and unblocked the maintenance handoff for data reporting by writing automated test suites across \textbf{3 services} (\textbf{\textgreater80\% code coverage}), and delivered clean handoffs for 2 additional features.
     \item Built a passcode-session asset collection viewer restricting access to authorized derivative subsets, organizational holiday scheduling in date pickers, and cross-product Hypothesis analytics with the Experimentation team.
 \end{bullets}
@@ -61,8 +61,8 @@
 \small{Leading online travel agency (OTA) in Bangladesh with operations in Singapore, Pakistan, and Sri Lanka.}
 \sectionsep
 \begin{bullets}
-    \item Authored the design doc and built an \underlinedLink{https://aryanrahman.dev/post/portfolio/gozayaan-seo-builder/}{in-house drag-and-drop SEO webpage builder}\ (reusable components, live-editable dynamic tables, custom image library picker, page cloning, and automatic JSON-LD structured data) that enabled marketing to publish \textbf{57+ pages} and grow organic search traffic from \textbf{33k to 116k/month (\textasciitilde3.5x)}.
-    \item Contributed to the Vue 2 to Nuxt 2 codebase migration, resolving rendering regressions and improving build/runtime maintainability via Docker and Vite optimizations.
+    \item Authored the design doc and built an \underlinedLink{https://aryanrahman.dev/post/portfolio/gozayaan-seo-builder/}{in-house drag-and-drop SEO webpage builder}\hspace{0.3em}(reusable components, live-editable dynamic tables, custom image library picker, page cloning, and automatic JSON-LD structured data) that enabled marketing to publish \textbf{57+ pages} and grow organic search traffic from \textbf{33k to 116k/month (\textasciitilde3.5x)}.
+    \item Contributed to migrating a \textbf{500k-line} codebase from Vue 2 to Nuxt 2, resolving rendering regressions and improving build/runtime maintainability via Docker and Vite optimizations.
     \item Shipped interactive OpenStreetMap hotel search (location/price filtering), Remittance admin KYC workflows, Pay-to-Agent / PayInCash payment flows, and Gift Cards across web and admin panels.
     \item Mentored a trainee engineer through codebase onboarding and feature delivery to a full-time junior engineer conversion.
 \end{bullets}
@@ -77,6 +77,7 @@
 \begin{bullets}
     \item Developed 4 client web applications generating \textbf{\$2,000+ in revenue} in a 2-person team and configured GitHub Actions CI/CD workflows for \textbf{3 legacy PHP websites}.
 \end{bullets}
+\sectionsep
 %--------------------------------------------------------------
 %     Projects
 %--------------------------------------------------------------
@@ -85,7 +86,7 @@
 \projectHeading{Truth Be Told}{https://feedback-tbt.vercel.app/}{Go (chi, GORM), Next.js, PostgreSQL, Terraform, GCP Cloud Run, Python}
 \begin{bullets}
     \item Co-built an anonymous constructive-feedback platform (\underlinedLink{https://github.com/mushaidul-islam/feedback-evals}{repo}): built the Go API, SSRF-hardened URL validator, client-side Canvas/IndexedDB share-card \& stamp pipeline, and multi-cloud Terraform deployment (GCP Cloud Run, Neon Postgres, Secret Manager, Vercel, AWS S3 lockfile state).
-    \item Built a 100-row Python LLM evaluation harness enforcing strict JSON Schema structured outputs, adversarial prompt-injection tests, and Playwright E2E browser checks.
+    \item Built a 100-row Python LLM evaluation harness enforcing strict JSON Schema structured outputs, adversarial prompt-injection tests, macro-F1 scoring, and Playwright E2E browser checks.
 \end{bullets}
 \sectionsep
 \projectHeading{Image Optimization Pipeline for AWS}{https://github.com/Aryan3212/image-optimization-pipeline}{Terraform, AWS CloudFront, Lambda, S3, Node.js/Sharp}
