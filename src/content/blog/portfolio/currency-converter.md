@@ -7,8 +7,8 @@ description: >-
 postOrder: 6
 heroImage: './currency-converter.png'
 demoVideo: 'https://res.cloudinary.com/dwz8ueclf/video/upload/f_auto,q_auto/v1793173381/untitled_h13rl7.mp4'
-category: 'Portfolio'
-tags: ['portfolio']
+category: 'Tech'
+tags: ['technical']
 ---
 
 I built this currency converter in 2024 to solve a problem I faced myself. I was travelling in Vietnam, and I often had to convert between Bangladeshi taka, US dollars, and the local currency, whether that was Vietnamese dong or Indonesian rupiah. I wanted a currency converter that could do all of that at the same time and save my conversions. It's 2026 now, and I'm travelling in Indonesia and still using it.
