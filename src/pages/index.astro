@@ -51,12 +51,12 @@ const softwareExperience: ExperienceItem[] = [
 		role: 'Research & Systems Engineer',
 		org: 'Independent / BRAC University',
 		highlight:
-			'Engineered a 2,000-hour resumable TAR-sharded FLAC audio data pipeline in Python and PyTorch across 8 speech datasets, and built multi-cloud backend and AWS Terraform infrastructure.',
+			'Created an audio data pipeline in Python and PyTorch to load 8 speech datasets (2,000 hours) faster from HDDs, and built evaluation harnesses for reconstruction and downstream probe tasks.',
 		projects: [
 			{
 				name: 'Continuous Latent Audio Autoencoder Pipeline',
 				highlight:
-					'2,000-hr TAR-sharded FLAC data pipeline, multi-GPU DDP training, and paired-bootstrap evaluation harness.',
+					'Audio data pipeline for 8 speech datasets (2,000 hours) and evaluation harnesses for reconstruction, ASR, speaker, emotion, and age.',
 				href: 'https://github.com/Aryan3212/continuous-latent-autoencoder',
 				external: true,
 				linkLabel: 'GitHub ↗'
@@ -64,7 +64,7 @@ const softwareExperience: ExperienceItem[] = [
 			{
 				name: 'Truth Be Told (Anonymous Creator Feedback & LLM Eval Harness)',
 				highlight:
-					'Multi-cloud Go (chi/GORM) and Next.js platform deployed via Terraform (GCP Cloud Run, Neon Postgres, Vercel, AWS S3) with an LLM evaluation harness.',
+					'Anonymous feedback platform with a 100-row Python LLM eval harness (89.9% accuracy, 0.835 macro-F1) and a Go API deployed with Terraform.',
 				href: 'https://github.com/mushaidul-islam/feedback-evals',
 				external: true,
 				linkLabel: 'GitHub ↗'
@@ -72,7 +72,7 @@ const softwareExperience: ExperienceItem[] = [
 			{
 				name: 'Image Optimization Pipeline for AWS (Terraform Module)',
 				highlight:
-					'Image optimization pipeline built on top of AWS infra: CloudFront, S3, Lambda.',
+					'Open-source Terraform module that optimizes private-S3 images to WebP or AVIF, cutting payload size by about 50%.',
 				href: 'https://github.com/Aryan3212/image-optimization-pipeline',
 				external: true,
 				linkLabel: 'GitHub ↗'
@@ -133,7 +133,7 @@ const softwareExperience: ExperienceItem[] = [
 		period: 'Feb 2022 - Aug 2022',
 		role: 'Software Engineer',
 		org: 'Shotero',
-		highlight: 'Backend development with Node.js (Koa) and PostgreSQL.',
+		highlight: 'Built a Lean Canvas tool that users can share using a link.',
 		projects: [
 			{
 				name: 'Lean Model Canvas Generator',
