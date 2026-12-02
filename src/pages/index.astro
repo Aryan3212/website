@@ -33,7 +33,6 @@ type ExperienceItem = {
 	role: string
 	org: string
 	context?: string
-	stack?: string[]
 	highlights: RichSegment[][]
 	proof?: ProofShowcase
 }
@@ -78,7 +77,6 @@ const softwareExperience: ExperienceItem[] = [
 		period: 'Sep 2025 – Sep 2026',
 		role: 'Research & Systems Engineer',
 		org: 'Independent / BRAC University',
-		stack: ['Python', 'PyTorch', 'Speech Data Pipelines', 'Eval Harnesses'],
 		highlights: [
 			[
 				'Created an ',
@@ -108,7 +106,6 @@ const softwareExperience: ExperienceItem[] = [
 		org: 'Optimizely',
 		context:
 			'Enterprise SaaS platform serving Fortune 500 companies (Content Marketing Platform & Digital Asset Management teams).',
-		stack: ['AWS CloudFront', 'Lambda@Edge', 'DynamoDB', 'Kubernetes', 'OpenSearch', 'CloudWatch'],
 		highlights: [
 			[
 				'Contributed heavily in backend and infrastructure: ',
@@ -146,8 +143,7 @@ const softwareExperience: ExperienceItem[] = [
 			images: [
 				{
 					src: customUrlArchitectureImage,
-					alt: 'Custom URL architecture diagram',
-					href: '/post/portfolio/optimizely-custom-url/'
+					alt: 'Custom URL architecture diagram'
 				}
 			]
 		}
@@ -158,7 +154,6 @@ const softwareExperience: ExperienceItem[] = [
 		org: 'GoZayaan',
 		context:
 			'Leading online travel agency (OTA) in Bangladesh with operations in Singapore, Pakistan, and Sri Lanka.',
-		stack: ['Vue 2', 'Nuxt 2', 'OpenSearch', 'OpenStreetMap', 'JSON-LD'],
 		highlights: [
 			[
 				'Built an ',
@@ -203,8 +198,7 @@ const softwareExperience: ExperienceItem[] = [
 				{
 					src: gozayaanSeoChartImage,
 					alt: 'SEO traffic growth chart for GoZayaan',
-					caption: 'Search Console growth after launch',
-					href: '/post/portfolio/gozayaan-seo-builder/'
+					caption: 'Search Console growth after launch'
 				},
 				{
 					src: gozayaanSeoScreenshotImage,
@@ -236,7 +230,6 @@ const softwareExperience: ExperienceItem[] = [
 		period: 'Sep 2021 – Nov 2021',
 		role: 'Web Development Intern',
 		org: 'YY Ventures',
-		stack: ['GitHub Actions CI/CD', 'PHP', 'Web Apps'],
 		highlights: [
 			[
 				'Developed ',
@@ -290,9 +283,7 @@ const standaloneProjects: StandaloneProject[] = [
 			images: [
 				{
 					src: imageOptimizationArchImage,
-					alt: 'AWS Image Optimization Pipeline architecture diagram showing CloudFront CDN edge caching, Lambda fallback WebP/AVIF processing, and private S3 storage',
-					href: 'https://github.com/Aryan3212/image-optimization-pipeline',
-					external: true
+					alt: 'AWS Image Optimization Pipeline architecture diagram showing CloudFront CDN edge caching, Lambda fallback WebP/AVIF processing, and private S3 storage'
 				}
 			]
 		}
@@ -429,16 +420,6 @@ const standaloneProjects: StandaloneProject[] = [
 							<p class='mt-1 text-xs leading-5 text-stone-500 sm:text-sm'>{item.context}</p>
 						)}
 
-						{item.stack && item.stack.length > 0 && (
-							<ul class='mt-2.5 flex flex-wrap gap-1.5' aria-label={`Tech stack at ${item.org}`}>
-								{item.stack.map((tech) => (
-									<li class='rounded border border-gray-200 bg-gray-100 px-2 py-0.5 font-mono text-[11px] text-stone-700'>
-										{tech}
-									</li>
-								))}
-							</ul>
-						)}
-
 						<ul class='mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-stone-700 marker:text-stone-400'>
 							{item.highlights.map((segments) => (
 								<li>
@@ -486,31 +467,8 @@ const standaloneProjects: StandaloneProject[] = [
 										item.proof.images.length > 1 ? 'sm:grid-cols-2' : 'grid-cols-1'
 									]}
 								>
-									{item.proof.images.map((proofImage) =>
-										proofImage.href ? (
-											<a
-												href={proofImage.href}
-												target={proofImage.external ? '_blank' : undefined}
-												rel={proofImage.external ? 'noopener noreferrer' : undefined}
-												aria-label={proofImage.alt}
-												class='group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-500'
-											>
-												<Image
-													src={proofImage.src}
-													width={1024}
-													alt={proofImage.alt}
-													class:list={[
-														'h-auto w-full rounded border border-gray-200 bg-[#ffffff] object-contain transition-opacity group-hover:opacity-90',
-														item.proof!.images.length > 1 ? 'max-h-[220px]' : 'max-h-[340px]'
-													]}
-												/>
-												{proofImage.caption && (
-													<span class='mt-1.5 inline-block text-xs font-medium text-stone-600 group-hover:text-stone-950 group-hover:underline'>
-														{proofImage.external ? `[${proofImage.caption}]` : proofImage.caption}
-													</span>
-												)}
-											</a>
-										) : (
+									{item.proof.images.map((proofImage) => (
+										<figure>
 											<Image
 												src={proofImage.src}
 												width={1024}
@@ -520,8 +478,24 @@ const standaloneProjects: StandaloneProject[] = [
 													item.proof!.images.length > 1 ? 'max-h-[220px]' : 'max-h-[340px]'
 												]}
 											/>
-										)
-									)}
+											{proofImage.caption && (
+												<figcaption class='mt-1.5 text-xs font-medium text-stone-600'>
+													{proofImage.href ? (
+														<a
+															href={proofImage.href}
+															target={proofImage.external ? '_blank' : undefined}
+															rel={proofImage.external ? 'noopener noreferrer' : undefined}
+															class='font-semibold text-stone-900 underline underline-offset-4 hover:text-stone-600'
+														>
+															{proofImage.external ? `[${proofImage.caption}]` : proofImage.caption}
+														</a>
+													) : (
+														proofImage.caption
+													)}
+												</figcaption>
+											)}
+										</figure>
+									))}
 								</div>
 							</div>
 						)}
@@ -600,31 +574,8 @@ const standaloneProjects: StandaloneProject[] = [
 										project.proof.images.length > 1 ? 'sm:grid-cols-2' : 'grid-cols-1'
 									]}
 								>
-									{project.proof.images.map((proofImage) =>
-										proofImage.href ? (
-											<a
-												href={proofImage.href}
-												target={proofImage.external ? '_blank' : undefined}
-												rel={proofImage.external ? 'noopener noreferrer' : undefined}
-												aria-label={proofImage.alt}
-												class='group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-500'
-											>
-												<Image
-													src={proofImage.src}
-													width={1024}
-													alt={proofImage.alt}
-													class:list={[
-														'h-auto w-full rounded border border-gray-200 bg-[#ffffff] object-contain transition-opacity group-hover:opacity-90',
-														project.proof!.images.length > 1 ? 'max-h-[220px]' : 'max-h-[340px]'
-													]}
-												/>
-												{proofImage.caption && (
-													<span class='mt-1.5 inline-block text-xs font-medium text-stone-600 group-hover:text-stone-950 group-hover:underline'>
-														{proofImage.external ? `[${proofImage.caption}]` : proofImage.caption}
-													</span>
-												)}
-											</a>
-										) : (
+									{project.proof.images.map((proofImage) => (
+										<figure>
 											<Image
 												src={proofImage.src}
 												width={1024}
@@ -634,8 +585,24 @@ const standaloneProjects: StandaloneProject[] = [
 													project.proof!.images.length > 1 ? 'max-h-[220px]' : 'max-h-[340px]'
 												]}
 											/>
-										)
-									)}
+											{proofImage.caption && (
+												<figcaption class='mt-1.5 text-xs font-medium text-stone-600'>
+													{proofImage.href ? (
+														<a
+															href={proofImage.href}
+															target={proofImage.external ? '_blank' : undefined}
+															rel={proofImage.external ? 'noopener noreferrer' : undefined}
+															class='font-semibold text-stone-900 underline underline-offset-4 hover:text-stone-600'
+														>
+															{proofImage.external ? `[${proofImage.caption}]` : proofImage.caption}
+														</a>
+													) : (
+														proofImage.caption
+													)}
+												</figcaption>
+											)}
+										</figure>
+									))}
 								</div>
 							</div>
 						)}
