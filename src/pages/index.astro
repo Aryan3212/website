@@ -8,27 +8,24 @@ import profileImage from '../content/blog/aryan-head.jpg'
 import customUrlArchitectureImage from '../content/blog/portfolio/custom-url.png'
 import gozayaanSeoChartImage from '../content/blog/portfolio/gozayaan-seo-after-graph.png'
 import gozayaanSeoScreenshotImage from '../content/blog/portfolio/gozayaan-seo.png'
+import imageOptimizationArchImage from '../content/blog/portfolio/image-optimization-pipeline-arch.jpg'
 
-type ProjectProofImage = {
+type RichSegment = string | { strong: string } | { link: string; href: string; external?: boolean }
+
+type ProofImage = {
 	src: ImageMetadata
 	alt: string
+	caption?: string
 	href?: string
 	external?: boolean
 }
 
-type ProjectProofVideo = {
-	src: string
+type ProofShowcase = {
 	title: string
-}
-
-type ExperienceProject = {
-	name: string
-	highlight: string
-	href?: string
-	external?: boolean
-	linkLabel?: string
-	images?: ProjectProofImage[]
-	video?: ProjectProofVideo
+	caseStudyHref?: string
+	caseStudyLabel?: string
+	caseStudyExternal?: boolean
+	images: ProofImage[]
 }
 
 type ExperienceItem = {
@@ -36,8 +33,17 @@ type ExperienceItem = {
 	role: string
 	org: string
 	context?: string
-	highlights: string[]
-	projects: ExperienceProject[]
+	stack?: string[]
+	highlights: RichSegment[][]
+	proof?: ProofShowcase
+}
+
+type StandaloneProject = {
+	name: string
+	stack: string
+	links: { label: string; href: string; external?: boolean }[]
+	highlights: RichSegment[][]
+	proof?: ProofShowcase
 }
 
 const softwareCaseStudies = (await filterPostsByCategory('portfolio'))
@@ -46,273 +52,607 @@ const softwareCaseStudies = (await filterPostsByCategory('portfolio'))
 
 const SHOTERO_LEAN_CANVAS_DEMO_URL = 'https://monhary-canvas.netlify.app/'
 
+const skillGroups = [
+	{
+		label: 'Languages',
+		items: 'Python, TypeScript, Go, JavaScript, SQL, Bash'
+	},
+	{
+		label: 'Cloud & Infra',
+		items:
+			'AWS (CloudFront, Lambda@Edge, S3, IAM), GCP (Cloud Run, Secret Manager), Terraform, Docker, Kubernetes, CI/CD'
+	},
+	{
+		label: 'Backend & Data',
+		items:
+			'Django, Node.js (Koa), Go (chi, GORM), PostgreSQL, Redis, Elasticsearch/OpenSearch, DynamoDB, Celery, PyTorch'
+	},
+	{
+		label: 'Frontend & Testing',
+		items: 'React, Next.js, Vue.js, Nuxt.js, Playwright, unit/integration/E2E testing'
+	}
+]
+
 const softwareExperience: ExperienceItem[] = [
 	{
-		period: 'Sep 2025 - Sep 2026',
+		period: 'Sep 2025 – Sep 2026',
 		role: 'Research & Systems Engineer',
 		org: 'Independent / BRAC University',
+		stack: ['Python', 'PyTorch', 'Speech Data Pipelines', 'Eval Harnesses'],
 		highlights: [
-			'Created an audio data pipeline in Python and PyTorch to load 8 speech datasets (2000 hrs of audio) faster from HDDs.',
-			'Built evaluation harnesses for our model across reconstruction and downstream probe tasks (ASR, speaker, emotion, age).'
-		],
-		projects: [
-			{
-				name: 'Continuous Latent Audio Autoencoder',
-				highlight:
-					'Audio data pipeline in Python and PyTorch to load 8 speech datasets (2000 hrs of audio) faster from HDDs, with evaluation harnesses across reconstruction and downstream probe tasks (ASR, speaker, emotion, age).',
-				href: 'https://github.com/Aryan3212/continuous-latent-autoencoder',
-				external: true,
-				linkLabel: 'GitHub ↗'
-			},
-			{
-				name: 'Truth Be Told',
-				highlight:
-					'Built a 100-row Python LLM evaluation harness which enabled us to get 89.9% accuracy and 0.835 macro-F1 after iterating on our prompt. An anonymous constructive-feedback platform: built the Go API, client-side Canvas/IndexedDB share-card and stamp workflows, and multi-cloud Terraform deployment (GCP Cloud Run, Neon Postgres, Secret Manager, Vercel).',
-				href: 'https://github.com/mushaidul-islam/feedback-evals',
-				external: true,
-				linkLabel: 'GitHub ↗'
-			},
-			{
-				name: 'Image Optimization Pipeline for AWS',
-				highlight:
-					'Built an open-source Terraform module that serves images from any private S3 bucket and allows dynamic optimization of images from JPEG, PNG to WebP or AVIF, leading to an average 50% decrease in payload size. Allows for 80,000 image optimization requests per month on the AWS Free Tier, 10x more than what the Vercel Free Tier offers.',
-				href: 'https://github.com/Aryan3212/image-optimization-pipeline',
-				external: true,
-				linkLabel: 'GitHub ↗'
-			}
+			[
+				'Created an ',
+				{ strong: 'audio data pipeline in Python and PyTorch' },
+				' to load ',
+				{ strong: '8 speech datasets (2000 hrs of audio)' },
+				' faster from HDDs (',
+				{
+					link: 'repo ↗',
+					href: 'https://github.com/Aryan3212/continuous-latent-autoencoder',
+					external: true
+				},
+				').'
+			],
+			[
+				'Built ',
+				{ strong: 'evaluation harnesses' },
+				' for our model across reconstruction and downstream probe tasks (',
+				{ strong: 'ASR, speaker, emotion, age' },
+				').'
+			]
 		]
 	},
 	{
-		period: 'May 2024 - Aug 2025',
+		period: 'May 2024 – Aug 2025',
 		role: 'Software Engineer',
 		org: 'Optimizely',
 		context:
 			'Enterprise SaaS platform serving Fortune 500 companies (Content Marketing Platform & Digital Asset Management teams).',
+		stack: ['AWS CloudFront', 'Lambda@Edge', 'DynamoDB', 'Kubernetes', 'OpenSearch', 'CloudWatch'],
 		highlights: [
-			'Contributed heavily in backend and infrastructure: AWS CloudFront, Lambda@Edge, and DynamoDB infrastructure for the multi-tenant Custom URL feature on an asset delivery system handling ~1M requests/day; authored operational docs for Custom URL and the technical spec for on-demand (one-off) asset derivatives.',
-			'Resolved multiple high-priority, SLA-bound production incidents in report generation and ElasticSearch syncing issues using Kubernetes, OpenSearch, and AWS CloudWatch.',
-			'Owned and unblocked the maintenance handoff for data reporting by writing automated test suites across 3 services (>80% code coverage), and delivered handoffs for 2 additional features.',
-			'Built a passcode-session asset collection viewer, organizational holiday tracking, and in-house product usage analytics.'
+			[
+				'Contributed heavily in backend and infrastructure: ',
+				{ strong: 'AWS CloudFront, Lambda@Edge, and DynamoDB' },
+				' infrastructure for the multi-tenant ',
+				{ link: 'Custom URL feature', href: '/post/portfolio/optimizely-custom-url/' },
+				' on an asset delivery system handling ',
+				{ strong: '~1M requests/day' },
+				'; authored operational docs for Custom URL and the technical spec for ',
+				{ strong: 'on-demand (one-off) asset derivatives' },
+				'.'
+			],
+			[
+				'Resolved multiple ',
+				{ strong: 'high-priority, SLA-bound production incidents' },
+				' in report generation and ElasticSearch syncing issues using ',
+				{ strong: 'Kubernetes, OpenSearch, and AWS CloudWatch' },
+				'.'
+			],
+			[
+				'Owned and unblocked the maintenance handoff for data reporting by writing automated test suites across ',
+				{ strong: '3 services (>80% code coverage)' },
+				', and delivered handoffs for 2 additional features.'
+			],
+			[
+				'Built a ',
+				{ strong: 'passcode-session asset collection viewer' },
+				', organizational holiday tracking, and in-house product usage analytics.'
+			]
 		],
-		projects: [
-			{
-				name: 'Custom URL Feature',
-				highlight:
-					'AWS CloudFront, Lambda@Edge, and DynamoDB infrastructure for the multi-tenant Custom URL feature on an asset delivery system handling ~1M requests/day, plus operational docs and the technical spec for on-demand (one-off) asset derivatives.',
-				href: '/post/portfolio/optimizely-custom-url/',
-				linkLabel: 'Read More',
-				images: [
-					{
-						src: customUrlArchitectureImage,
-						alt: 'Custom URL architecture diagram'
-					}
-				]
-			}
-		]
+		proof: {
+			title: 'Custom URL Feature — Multi-tenant routing architecture (~1M req/day)',
+			caseStudyHref: '/post/portfolio/optimizely-custom-url/',
+			caseStudyLabel: 'Read Case Study →',
+			images: [
+				{
+					src: customUrlArchitectureImage,
+					alt: 'Custom URL architecture diagram',
+					href: '/post/portfolio/optimizely-custom-url/'
+				}
+			]
+		}
 	},
 	{
-		period: 'Dec 2022 - Mar 2024',
+		period: 'Dec 2022 – Mar 2024',
 		role: 'Software Engineer',
 		org: 'GoZayaan',
 		context:
 			'Leading online travel agency (OTA) in Bangladesh with operations in Singapore, Pakistan, and Sri Lanka.',
+		stack: ['Vue 2', 'Nuxt 2', 'OpenSearch', 'OpenStreetMap', 'JSON-LD'],
 		highlights: [
-			'Built an in-house drag-and-drop SEO webpage builder (reusable components, live-editable dynamic tables, custom image library picker, page cloning, and automatic JSON-LD structured data) that enabled marketing to publish 57+ pages and grow organic search traffic from 33k to 116k/month (~3.5x).',
-			'Contributed to migrating a 500k-line codebase from Vue 2 to Nuxt 2.',
-			'Shipped interactive OpenStreetMap hotel OpenSearch, Remittance admin KYC workflows, Pay-to-Agent / PayInCash payment flows, and Gift Cards across web and admin panels.',
-			'Mentored a trainee engineer through codebase onboarding and feature delivery to a full-time junior engineer conversion.'
+			[
+				'Built an ',
+				{
+					link: 'in-house drag-and-drop SEO webpage builder',
+					href: '/post/portfolio/gozayaan-seo-builder/'
+				},
+				' (reusable components, live-editable dynamic tables, custom image library picker, page cloning, and automatic JSON-LD structured data) that enabled marketing to publish ',
+				{ strong: '57+ pages' },
+				' and grow organic search traffic from ',
+				{ strong: '33k to 116k/month (~3.5x)' },
+				'.'
+			],
+			[
+				'Contributed to migrating a ',
+				{ strong: '500k-line' },
+				' codebase from ',
+				{ strong: 'Vue 2 to Nuxt 2' },
+				'.'
+			],
+			[
+				'Shipped interactive ',
+				{ strong: 'OpenStreetMap hotel OpenSearch' },
+				', ',
+				{ strong: 'Remittance admin KYC' },
+				' workflows, ',
+				{ strong: 'Pay-to-Agent / PayInCash' },
+				' payment flows, and ',
+				{ strong: 'Gift Cards' },
+				' across web and admin panels.'
+			],
+			[
+				{ strong: 'Mentored a trainee engineer' },
+				' through codebase onboarding and feature delivery to a full-time junior engineer conversion.'
+			]
 		],
-		projects: [
-			{
-				name: 'SEO Webpage Builder',
-				highlight:
-					'In-house drag-and-drop SEO webpage builder (reusable components, live-editable dynamic tables, custom image library picker, page cloning, and automatic JSON-LD structured data) that enabled marketing to publish 57+ pages and grow organic search traffic from 33k to 116k/month (~3.5x).',
-				href: '/post/portfolio/gozayaan-seo-builder/',
-				linkLabel: 'Read More',
-				images: [
-					{
-						src: gozayaanSeoChartImage,
-						alt: 'SEO traffic growth chart for GoZayaan'
-					},
-					{
-						src: gozayaanSeoScreenshotImage,
-						alt: 'GoZayaan SEO content builder website screenshot',
-						href: 'https://gozayaan.com/route/saint-martin-ship',
-						external: true
-					}
-				]
-			}
-		]
+		proof: {
+			title: 'SEO Webpage Builder — 33k → 116k/month organic traffic',
+			caseStudyHref: '/post/portfolio/gozayaan-seo-builder/',
+			caseStudyLabel: 'Read Case Study →',
+			images: [
+				{
+					src: gozayaanSeoChartImage,
+					alt: 'SEO traffic growth chart for GoZayaan',
+					caption: 'Search Console growth after launch',
+					href: '/post/portfolio/gozayaan-seo-builder/'
+				},
+				{
+					src: gozayaanSeoScreenshotImage,
+					alt: 'GoZayaan SEO content builder website screenshot',
+					caption: 'Open Live Page ↗',
+					href: 'https://gozayaan.com/route/saint-martin-ship',
+					external: true
+				}
+			]
+		}
 	},
 	{
-		period: 'Feb 2022 - Aug 2022',
+		period: 'Feb 2022 – Aug 2022',
 		role: 'Software Engineer',
 		org: 'Shotero',
-		highlights: ['Built a Lean Canvas tool that users can share using a link.'],
-		projects: [
-			{
-				name: 'Lean Canvas',
-				highlight: 'A Lean Canvas tool that users can share using a link.',
-				href: SHOTERO_LEAN_CANVAS_DEMO_URL,
-				external: true,
-				linkLabel: 'Visit App ↗'
-			}
+		highlights: [
+			[
+				'Built a ',
+				{
+					link: 'Lean Canvas tool ↗',
+					href: SHOTERO_LEAN_CANVAS_DEMO_URL,
+					external: true
+				},
+				' that users can share using a link.'
+			]
 		]
 	},
 	{
-		period: 'Sep 2021 - Nov 2021',
+		period: 'Sep 2021 – Nov 2021',
 		role: 'Web Development Intern',
 		org: 'YY Ventures',
+		stack: ['GitHub Actions CI/CD', 'PHP', 'Web Apps'],
 		highlights: [
-			'Developed 4 client web applications generating $2,000+ in revenue in a 2-person team and configured GitHub Actions CI/CD workflows for 3 legacy PHP websites.'
+			[
+				'Developed ',
+				{ strong: '4 client web applications' },
+				' generating ',
+				{ strong: '$2,000+ in revenue' },
+				' in a 2-person team and configured ',
+				{ strong: 'GitHub Actions CI/CD' },
+				' workflows for ',
+				{ strong: '3 legacy PHP websites' },
+				'.'
+			]
+		]
+	}
+]
+
+const standaloneProjects: StandaloneProject[] = [
+	{
+		name: 'Image Optimization Pipeline for AWS',
+		stack: 'Terraform · AWS CloudFront · Lambda · S3 · Node.js/Sharp',
+		links: [
+			{
+				label: 'GitHub ↗',
+				href: 'https://github.com/Aryan3212/image-optimization-pipeline',
+				external: true
+			}
 		],
-		projects: []
+		highlights: [
+			[
+				'Built an ',
+				{ strong: 'open-source Terraform module' },
+				' that serves images from any private S3 bucket and allows dynamic optimization of images from JPEG, PNG to ',
+				{ strong: 'WebP or AVIF' },
+				', leading to an average ',
+				{ strong: '50% decrease in payload size' },
+				'.'
+			],
+			[
+				'Allows for ',
+				{ strong: '80,000 image optimization requests per month' },
+				' on the AWS Free Tier, ',
+				{ strong: '10x more' },
+				' than what the Vercel Free Tier offers.'
+			]
+		],
+		proof: {
+			title: 'Architecture — CloudFront CDN, Lambda fallback optimization & private S3',
+			caseStudyHref: 'https://github.com/Aryan3212/image-optimization-pipeline',
+			caseStudyLabel: 'GitHub ↗',
+			caseStudyExternal: true,
+			images: [
+				{
+					src: imageOptimizationArchImage,
+					alt: 'AWS Image Optimization Pipeline architecture diagram showing CloudFront CDN edge caching, Lambda fallback WebP/AVIF processing, and private S3 storage',
+					href: 'https://github.com/Aryan3212/image-optimization-pipeline',
+					external: true
+				}
+			]
+		}
+	},
+	{
+		name: 'Truth Be Told',
+		stack: 'Go (chi, GORM) · Next.js · PostgreSQL · Terraform · GCP Cloud Run · Python',
+		links: [
+			{
+				label: 'Live App ↗',
+				href: 'https://feedback-tbt.vercel.app/',
+				external: true
+			},
+			{
+				label: 'Eval Repo ↗',
+				href: 'https://github.com/mushaidul-islam/feedback-evals',
+				external: true
+			}
+		],
+		highlights: [
+			[
+				'Built a ',
+				{ strong: '100-row Python LLM evaluation harness' },
+				' which enabled us to get ',
+				{ strong: '89.9% accuracy' },
+				' and ',
+				{ strong: '0.835 macro-F1' },
+				' after iterating on our prompt.'
+			],
+			[
+				'An anonymous constructive-feedback platform: built the ',
+				{ strong: 'Go API' },
+				', client-side ',
+				{ strong: 'Canvas/IndexedDB' },
+				' share-card and stamp workflows, and ',
+				{ strong: 'multi-cloud Terraform deployment' },
+				' (GCP Cloud Run, Neon Postgres, Secret Manager, Vercel).'
+			]
+		]
 	}
 ]
 ---
 
 <BaseLayout title='Home'>
 	<section class='mt-4 max-w-3xl mx-auto'>
-		<div class='mb-6 flex items-center gap-4'>
+		<div class='flex items-center gap-4'>
 			<Image
 				src={profileImage}
 				width={96}
 				height={96}
 				alt='Portrait of Aryan Rahman'
-				class='h-20 w-20 rounded-full object-cover'
+				class='h-20 w-20 shrink-0 rounded-full object-cover'
 			/>
-			<h1 class='text-3xl font-bold'>ARYAN RAHMAN</h1>
+			<div>
+				<h1 class='text-3xl font-bold tracking-tight text-stone-950'>ARYAN RAHMAN</h1>
+				<p class='mt-1 text-sm leading-6 text-stone-700'>
+					Software engineer — backend and infrastructure for multi-tenant SaaS, plus speech data
+					pipelines (prev. <strong class='font-semibold text-stone-950'>Optimizely</strong>,{' '}
+					<strong class='font-semibold text-stone-950'>GoZayaan</strong>).
+				</p>
+			</div>
 		</div>
 
-		<p class='mt-4 text-sm leading-6 text-gray-700'>
-			Software engineer — backend and infrastructure for multi-tenant SaaS, plus speech data pipelines
-			(prev. Optimizely, GoZayaan).
-		</p>
-
-		<div class='mt-4 flex flex-wrap gap-3 text-sm font-semibold'>
+		<div class='mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-semibold'>
 			<a
 				href='/resume/aryan-rahman-resume-2026.pdf'
 				target='_blank'
 				rel='noopener noreferrer'
-				class='underline'
+				class='underline underline-offset-4 hover:text-stone-600'
 			>
-				[🔗 Resume ]
+				[🔗 Resume ↗]
+			</a>
+			<a
+				href='#experience'
+				class='text-stone-700 underline underline-offset-4 hover:text-stone-950'
+			>
+				[Experience]
+			</a>
+			<a href='#projects' class='text-stone-700 underline underline-offset-4 hover:text-stone-950'>
+				[Projects]
+			</a>
+			<a
+				href='#case-studies'
+				class='text-stone-700 underline underline-offset-4 hover:text-stone-950'
+			>
+				[Case Studies]
+			</a>
+			<span class='hidden sm:inline md:hidden text-stone-300'>|</span>
+			<a
+				href='https://github.com/Aryan3212'
+				target='_blank'
+				rel='noopener noreferrer'
+				class='md:hidden text-stone-700 underline underline-offset-4 hover:text-stone-950'
+			>
+				[GitHub ↗]
+			</a>
+			<a
+				href='https://www.linkedin.com/in/aryanrahman3212/'
+				target='_blank'
+				rel='noopener noreferrer'
+				class='md:hidden text-stone-700 underline underline-offset-4 hover:text-stone-950'
+			>
+				[LinkedIn ↗]
 			</a>
 		</div>
 
-		<section class='mt-8'>
-			<section class='mt-8'>
-				<h2 class='text-3xl font-semibold'>WORK EXPERIENCE</h2>
-				<ol class='mt-4 space-y-7'>
-					{softwareExperience.map((item) => (
-						<li class='border-b border-gray-200 pb-7 last:border-b-0'>
-							<p class='text-xs text-gray-600'>{item.period}</p>
-							<h3 class='mt-1 text-lg font-semibold'>{item.role}</h3>
-							<p class='mt-1 text-sm text-gray-700'>{item.org}</p>
-							{item.context && (
-								<p class='mt-1 text-sm leading-6 text-gray-600'>{item.context}</p>
-							)}
-							<ul class='mt-2 list-disc pl-5 text-sm leading-6 text-gray-700'>
-								{item.highlights.map((highlight) => (
-									<li>{highlight}</li>
+		<dl
+			aria-label='Technical expertise summary'
+			class='mt-5 grid gap-x-8 gap-y-2.5 border-y border-gray-200 py-4 text-xs leading-5 sm:grid-cols-2'
+		>
+			{skillGroups.map((group) => (
+				<div>
+					<dt class='inline font-bold uppercase tracking-wider text-stone-900'>{group.label}: </dt>
+					<dd class='inline text-stone-700'>{group.items}</dd>
+				</div>
+			))}
+		</dl>
+
+		<section id='experience' class='mt-10 scroll-mt-6'>
+			<h2 class='text-2xl font-bold tracking-tight text-stone-950'>WORK EXPERIENCE</h2>
+			<ol class='mt-5 space-y-8'>
+				{softwareExperience.map((item) => (
+					<li class='border-b border-gray-200 pb-8 last:border-b-0 last:pb-0'>
+						<div class='flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4'>
+							<h3 class='text-base font-bold text-stone-950 sm:text-lg'>
+								<span>{item.role}</span>
+								<span class='mx-1.5 font-normal text-stone-400'>·</span>
+								<span class='font-semibold text-stone-700'>{item.org}</span>
+							</h3>
+							<p class='shrink-0 font-mono text-xs text-stone-500'>{item.period}</p>
+						</div>
+
+						{item.context && (
+							<p class='mt-1 text-xs leading-5 text-stone-500 sm:text-sm'>{item.context}</p>
+						)}
+
+						{item.stack && item.stack.length > 0 && (
+							<ul class='mt-2.5 flex flex-wrap gap-1.5' aria-label={`Tech stack at ${item.org}`}>
+								{item.stack.map((tech) => (
+									<li class='rounded border border-gray-200 bg-gray-100 px-2 py-0.5 font-mono text-[11px] text-stone-700'>
+										{tech}
+									</li>
 								))}
 							</ul>
+						)}
 
-							{item.projects.length > 0 && (
-								<div class='mt-3'>
-									<p class='text-xs uppercase tracking-[0.18em] text-gray-500'>Projects</p>
-									<ul class='mt-2 space-y-2 text-sm leading-6 text-gray-700'>
-										{item.projects.map((project) => {
-											const hasMedia = Boolean(project.images?.length || project.video)
-											return (
-											<li
-												class:list={[
-													'grid items-start gap-5',
-													hasMedia && 'md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]'
-												]}
+						<ul class='mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-stone-700 marker:text-stone-400'>
+							{item.highlights.map((segments) => (
+								<li>
+									{segments.map((seg) =>
+										typeof seg === 'string' ? (
+											seg
+										) : 'strong' in seg ? (
+											<strong class='font-semibold text-stone-950'>{seg.strong}</strong>
+										) : (
+											<a
+												href={seg.href}
+												target={seg.external ? '_blank' : undefined}
+												rel={seg.external ? 'noopener noreferrer' : undefined}
+												class='font-semibold text-stone-900 underline decoration-stone-400 underline-offset-4 hover:decoration-stone-900'
 											>
-												{hasMedia && (
-												<div class='min-w-0 space-y-4'>
-													{project.images?.map((proofImage) =>
-														proofImage.href ? (
-															<a
-																href={proofImage.href}
-																target='_blank'
-																rel='noopener noreferrer'
-																aria-label={`Open live page for ${proofImage.alt}`}
-																class='group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-500'
-															>
-																<Image
-																	src={proofImage.src}
-																	width={1000}
-																	alt={proofImage.alt}
-																	class='h-auto max-h-[320px] w-full rounded border border-gray-200 bg-white object-contain transition-opacity group-hover:opacity-90'
-																/>
-																<span class='mt-1 inline-block text-xs font-semibold underline underline-offset-4'>
-																	[Open Live Page ↗]
-																</span>
-															</a>
-														) : (
-															<Image
-																src={proofImage.src}
-																width={1000}
-																alt={proofImage.alt}
-																class='h-auto max-h-[320px] w-full rounded border border-gray-200 bg-white object-contain'
-															/>
-														)
-													)}
-													{project.video && (
-														<video
-															controls
-															playsinline
-															preload='metadata'
-															class='h-auto max-h-[320px] w-full rounded border border-gray-200 object-contain'
-															title={project.video.title}
-														>
-															<source src={project.video.src} />
-														</video>
-													)}
-												</div>
-												)}
-												<p class='flex min-w-0 flex-col items-start gap-2'>
-													<span class='font-semibold'>{project.name}:</span>
-													<span>{project.highlight}</span>
-													{project.href ? (
-														<a
-															href={project.href}
-															target={project.external ? '_blank' : undefined}
-															rel={project.external ? 'noopener noreferrer' : undefined}
-															class='font-semibold hover:underline'
-														>
-															[{project.linkLabel ?? 'Read'}]
-														</a>
-													) : (
-														<span class='text-xs text-gray-500'>
-															[{project.linkLabel ?? 'Add Link'}]
-														</span>
-													)}
-												</p>
-											</li>
-											)
-										})}
-									</ul>
-								</div>
-							)}
-						</li>
-					))}
-				</ol>
-			</section>
+												{seg.link}
+											</a>
+										)
+									)}
+								</li>
+							))}
+						</ul>
 
-			<section class='mt-10'>
-				<h2 class='text-3xl font-semibold'>CASE STUDIES</h2>
-				<StoryPostList
-					posts={softwareCaseStudies}
-					ctaLabel='Read'
-					showCategory={false}
-					stackExpanded
-					emptyMessage='No case studies yet.'
-				/>
-			</section>
+						{item.proof && (
+							<div class='mt-4 rounded border border-gray-200 bg-[#ffffff] p-3.5'>
+								<div class='flex flex-wrap items-baseline justify-between gap-2'>
+									<p class='text-xs font-semibold uppercase tracking-wider text-stone-600'>
+										{item.proof.title}
+									</p>
+									{item.proof.caseStudyHref && (
+										<a
+											href={item.proof.caseStudyHref}
+											target={item.proof.caseStudyExternal ? '_blank' : undefined}
+											rel={item.proof.caseStudyExternal ? 'noopener noreferrer' : undefined}
+											class='text-xs font-semibold text-stone-900 underline underline-offset-4 hover:text-stone-600'
+										>
+											[{item.proof.caseStudyLabel ?? 'Read Case Study'}]
+										</a>
+									)}
+								</div>
+
+								<div
+									class:list={[
+										'mt-3 grid gap-3',
+										item.proof.images.length > 1 ? 'sm:grid-cols-2' : 'grid-cols-1'
+									]}
+								>
+									{item.proof.images.map((proofImage) =>
+										proofImage.href ? (
+											<a
+												href={proofImage.href}
+												target={proofImage.external ? '_blank' : undefined}
+												rel={proofImage.external ? 'noopener noreferrer' : undefined}
+												aria-label={proofImage.alt}
+												class='group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-500'
+											>
+												<Image
+													src={proofImage.src}
+													width={1024}
+													alt={proofImage.alt}
+													class:list={[
+														'h-auto w-full rounded border border-gray-200 bg-[#ffffff] object-contain transition-opacity group-hover:opacity-90',
+														item.proof!.images.length > 1 ? 'max-h-[220px]' : 'max-h-[340px]'
+													]}
+												/>
+												{proofImage.caption && (
+													<span class='mt-1.5 inline-block text-xs font-medium text-stone-600 group-hover:text-stone-950 group-hover:underline'>
+														{proofImage.external ? `[${proofImage.caption}]` : proofImage.caption}
+													</span>
+												)}
+											</a>
+										) : (
+											<Image
+												src={proofImage.src}
+												width={1024}
+												alt={proofImage.alt}
+												class:list={[
+													'h-auto w-full rounded border border-gray-200 bg-[#ffffff] object-contain',
+													item.proof!.images.length > 1 ? 'max-h-[220px]' : 'max-h-[340px]'
+												]}
+											/>
+										)
+									)}
+								</div>
+							</div>
+						)}
+					</li>
+				))}
+			</ol>
+		</section>
+
+		<section id='projects' class='mt-12 scroll-mt-6 border-t border-gray-200 pt-10'>
+			<h2 class='text-2xl font-bold tracking-tight text-stone-950'>SELECTED PROJECTS</h2>
+			<ol class='mt-5 space-y-7'>
+				{standaloneProjects.map((project) => (
+					<li class='border-b border-gray-200 pb-7 last:border-b-0 last:pb-0'>
+						<div class='flex flex-wrap items-baseline justify-between gap-2'>
+							<h3 class='text-base font-bold text-stone-950 sm:text-lg'>{project.name}</h3>
+							<div class='flex flex-wrap items-center gap-3 text-xs font-semibold'>
+								{project.links.map((link) => (
+									<a
+										href={link.href}
+										target={link.external ? '_blank' : undefined}
+										rel={link.external ? 'noopener noreferrer' : undefined}
+										class='underline underline-offset-4 hover:text-stone-600'
+									>
+										[{link.label}]
+									</a>
+								))}
+							</div>
+						</div>
+
+						<p class='mt-1 font-mono text-xs text-stone-600'>{project.stack}</p>
+
+						<ul class='mt-2.5 list-disc space-y-2 pl-5 text-sm leading-6 text-stone-700 marker:text-stone-400'>
+							{project.highlights.map((segments) => (
+								<li>
+									{segments.map((seg) =>
+										typeof seg === 'string' ? (
+											seg
+										) : 'strong' in seg ? (
+											<strong class='font-semibold text-stone-950'>{seg.strong}</strong>
+										) : (
+											<a
+												href={seg.href}
+												target={seg.external ? '_blank' : undefined}
+												rel={seg.external ? 'noopener noreferrer' : undefined}
+												class='font-semibold text-stone-900 underline decoration-stone-400 underline-offset-4 hover:decoration-stone-900'
+											>
+												{seg.link}
+											</a>
+										)
+									)}
+								</li>
+							))}
+						</ul>
+
+						{project.proof && (
+							<div class='mt-4 rounded border border-gray-200 bg-[#ffffff] p-3.5'>
+								<div class='flex flex-wrap items-baseline justify-between gap-2'>
+									<p class='text-xs font-semibold uppercase tracking-wider text-stone-600'>
+										{project.proof.title}
+									</p>
+									{project.proof.caseStudyHref && (
+										<a
+											href={project.proof.caseStudyHref}
+											target={project.proof.caseStudyExternal ? '_blank' : undefined}
+											rel={project.proof.caseStudyExternal ? 'noopener noreferrer' : undefined}
+											class='text-xs font-semibold text-stone-900 underline underline-offset-4 hover:text-stone-600'
+										>
+											[{project.proof.caseStudyLabel ?? 'View Project'}]
+										</a>
+									)}
+								</div>
+
+								<div
+									class:list={[
+										'mt-3 grid gap-3',
+										project.proof.images.length > 1 ? 'sm:grid-cols-2' : 'grid-cols-1'
+									]}
+								>
+									{project.proof.images.map((proofImage) =>
+										proofImage.href ? (
+											<a
+												href={proofImage.href}
+												target={proofImage.external ? '_blank' : undefined}
+												rel={proofImage.external ? 'noopener noreferrer' : undefined}
+												aria-label={proofImage.alt}
+												class='group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-500'
+											>
+												<Image
+													src={proofImage.src}
+													width={1024}
+													alt={proofImage.alt}
+													class:list={[
+														'h-auto w-full rounded border border-gray-200 bg-[#ffffff] object-contain transition-opacity group-hover:opacity-90',
+														project.proof!.images.length > 1 ? 'max-h-[220px]' : 'max-h-[340px]'
+													]}
+												/>
+												{proofImage.caption && (
+													<span class='mt-1.5 inline-block text-xs font-medium text-stone-600 group-hover:text-stone-950 group-hover:underline'>
+														{proofImage.external ? `[${proofImage.caption}]` : proofImage.caption}
+													</span>
+												)}
+											</a>
+										) : (
+											<Image
+												src={proofImage.src}
+												width={1024}
+												alt={proofImage.alt}
+												class:list={[
+													'h-auto w-full rounded border border-gray-200 bg-[#ffffff] object-contain',
+													project.proof!.images.length > 1 ? 'max-h-[220px]' : 'max-h-[340px]'
+												]}
+											/>
+										)
+									)}
+								</div>
+							</div>
+						)}
+					</li>
+				))}
+			</ol>
+		</section>
+
+		<section id='case-studies' class='mt-12 scroll-mt-6 border-t border-gray-200 pt-10'>
+			<h2 class='text-2xl font-bold tracking-tight text-stone-950'>CASE STUDIES</h2>
+			<StoryPostList
+				posts={softwareCaseStudies}
+				ctaLabel='Read'
+				showCategory={false}
+				stackExpanded
+				emptyMessage='No case studies yet.'
+			/>
 		</section>
 	</section>
 </BaseLayout>
