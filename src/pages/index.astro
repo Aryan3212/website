@@ -35,7 +35,8 @@ type ExperienceItem = {
 	period: string
 	role: string
 	org: string
-	highlight: string
+	context?: string
+	highlights: string[]
 	projects: ExperienceProject[]
 }
 
@@ -50,29 +51,31 @@ const softwareExperience: ExperienceItem[] = [
 		period: 'Sep 2025 - Sep 2026',
 		role: 'Research & Systems Engineer',
 		org: 'Independent / BRAC University',
-		highlight:
-			'Created an audio data pipeline in Python and PyTorch to load 8 speech datasets (2,000 hours) faster from HDDs, and built evaluation harnesses for reconstruction and downstream probe tasks.',
+		highlights: [
+			'Created an audio data pipeline in Python and PyTorch to load 8 speech datasets (2000 hrs of audio) faster from HDDs.',
+			'Built evaluation harnesses for our model across reconstruction and downstream probe tasks (ASR, speaker, emotion, age).'
+		],
 		projects: [
 			{
-				name: 'Continuous Latent Audio Autoencoder Pipeline',
+				name: 'Continuous Latent Audio Autoencoder',
 				highlight:
-					'Audio data pipeline for 8 speech datasets (2,000 hours) and evaluation harnesses for reconstruction, ASR, speaker, emotion, and age.',
+					'Audio data pipeline in Python and PyTorch to load 8 speech datasets (2000 hrs of audio) faster from HDDs, with evaluation harnesses across reconstruction and downstream probe tasks (ASR, speaker, emotion, age).',
 				href: 'https://github.com/Aryan3212/continuous-latent-autoencoder',
 				external: true,
 				linkLabel: 'GitHub ↗'
 			},
 			{
-				name: 'Truth Be Told (Anonymous Creator Feedback & LLM Eval Harness)',
+				name: 'Truth Be Told',
 				highlight:
-					'Anonymous feedback platform with a 100-row Python LLM eval harness (89.9% accuracy, 0.835 macro-F1) and a Go API deployed with Terraform.',
+					'Built a 100-row Python LLM evaluation harness which enabled us to get 89.9% accuracy and 0.835 macro-F1 after iterating on our prompt. An anonymous constructive-feedback platform: built the Go API, client-side Canvas/IndexedDB share-card and stamp workflows, and multi-cloud Terraform deployment (GCP Cloud Run, Neon Postgres, Secret Manager, Vercel).',
 				href: 'https://github.com/mushaidul-islam/feedback-evals',
 				external: true,
 				linkLabel: 'GitHub ↗'
 			},
 			{
-				name: 'Image Optimization Pipeline for AWS (Terraform Module)',
+				name: 'Image Optimization Pipeline for AWS',
 				highlight:
-					'Open-source Terraform module that optimizes private-S3 images to WebP or AVIF, cutting payload size by about 50%.',
+					'Built an open-source Terraform module that serves images from any private S3 bucket and allows dynamic optimization of images from JPEG, PNG to WebP or AVIF, leading to an average 50% decrease in payload size. Allows for 80,000 image optimization requests per month on the AWS Free Tier, 10x more than what the Vercel Free Tier offers.',
 				href: 'https://github.com/Aryan3212/image-optimization-pipeline',
 				external: true,
 				linkLabel: 'GitHub ↗'
@@ -83,13 +86,19 @@ const softwareExperience: ExperienceItem[] = [
 		period: 'May 2024 - Aug 2025',
 		role: 'Software Engineer',
 		org: 'Optimizely',
-		highlight:
-			'Contributed backend, CloudFront, Lambda@Edge, and DynamoDB infrastructure for Custom URLs (~1M req/day); resolve multiple production incidents; drove >80% test coverage across 3 reporting services; authored the one-off asset derivatives spec; and shipped passcode asset collection sharing and holiday scheduling.',
+		context:
+			'Enterprise SaaS platform serving Fortune 500 companies (Content Marketing Platform & Digital Asset Management teams).',
+		highlights: [
+			'Contributed heavily in backend and infrastructure: AWS CloudFront, Lambda@Edge, and DynamoDB infrastructure for the multi-tenant Custom URL feature on an asset delivery system handling ~1M requests/day; authored operational docs for Custom URL and the technical spec for on-demand (one-off) asset derivatives.',
+			'Resolved multiple high-priority, SLA-bound production incidents in report generation and ElasticSearch syncing issues using Kubernetes, OpenSearch, and AWS CloudWatch.',
+			'Owned and unblocked the maintenance handoff for data reporting by writing automated test suites across 3 services (>80% code coverage), and delivered handoffs for 2 additional features.',
+			'Built a passcode-session asset collection viewer, organizational holiday tracking, and in-house product usage analytics.'
+		],
 		projects: [
 			{
 				name: 'Custom URL Feature',
 				highlight:
-					'Multi-tenant custom domain and path routing built on AWS CloudFront, Lambda@Edge, and DynamoDB on a system handling ~1M req/day.',
+					'AWS CloudFront, Lambda@Edge, and DynamoDB infrastructure for the multi-tenant Custom URL feature on an asset delivery system handling ~1M requests/day, plus operational docs and the technical spec for on-demand (one-off) asset derivatives.',
 				href: '/post/portfolio/optimizely-custom-url/',
 				linkLabel: 'Read More',
 				images: [
@@ -105,13 +114,19 @@ const softwareExperience: ExperienceItem[] = [
 		period: 'Dec 2022 - Mar 2024',
 		role: 'Software Engineer',
 		org: 'GoZayaan',
-		highlight:
-			'Built an in-house drag-and-drop SEO webpage builder (dynamic tables, image library, automatic JSON-LD) that enabled marketing to publish 57+ pages and grow organic traffic from 33k to 116k/month (~3.5x); shipped OpenStreetMap hotel search, Remittance KYC, Pay-to-Agent, and Gift Cards; contributed to the 500k-line Vue 2 to Nuxt 2 migration.',
+		context:
+			'Leading online travel agency (OTA) in Bangladesh with operations in Singapore, Pakistan, and Sri Lanka.',
+		highlights: [
+			'Built an in-house drag-and-drop SEO webpage builder (reusable components, live-editable dynamic tables, custom image library picker, page cloning, and automatic JSON-LD structured data) that enabled marketing to publish 57+ pages and grow organic search traffic from 33k to 116k/month (~3.5x).',
+			'Contributed to migrating a 500k-line codebase from Vue 2 to Nuxt 2.',
+			'Shipped interactive OpenStreetMap hotel OpenSearch, Remittance admin KYC workflows, Pay-to-Agent / PayInCash payment flows, and Gift Cards across web and admin panels.',
+			'Mentored a trainee engineer through codebase onboarding and feature delivery to a full-time junior engineer conversion.'
+		],
 		projects: [
 			{
-				name: 'No-code Webpage Builder Overview',
+				name: 'SEO Webpage Builder',
 				highlight:
-					'Internal component-array page builder with automatic XML sitemap and JSON-LD structured data generation that enabled 33k → 116k/month organic search growth.',
+					'In-house drag-and-drop SEO webpage builder (reusable components, live-editable dynamic tables, custom image library picker, page cloning, and automatic JSON-LD structured data) that enabled marketing to publish 57+ pages and grow organic search traffic from 33k to 116k/month (~3.5x).',
 				href: '/post/portfolio/gozayaan-seo-builder/',
 				linkLabel: 'Read More',
 				images: [
@@ -133,12 +148,11 @@ const softwareExperience: ExperienceItem[] = [
 		period: 'Feb 2022 - Aug 2022',
 		role: 'Software Engineer',
 		org: 'Shotero',
-		highlight: 'Built a Lean Canvas tool that users can share using a link.',
+		highlights: ['Built a Lean Canvas tool that users can share using a link.'],
 		projects: [
 			{
-				name: 'Lean Model Canvas Generator',
-				highlight:
-					'Interactive startup-planning generator with cloud persistence built as a product experiment.',
+				name: 'Lean Canvas',
+				highlight: 'A Lean Canvas tool that users can share using a link.',
 				href: SHOTERO_LEAN_CANVAS_DEMO_URL,
 				external: true,
 				linkLabel: 'Visit App ↗'
@@ -149,7 +163,9 @@ const softwareExperience: ExperienceItem[] = [
 		period: 'Sep 2021 - Nov 2021',
 		role: 'Web Development Intern',
 		org: 'YY Ventures',
-		highlight: 'Shipped landing pages with YY Design Studio generating $2,000+ in client revenue.',
+		highlights: [
+			'Developed 4 client web applications generating $2,000+ in revenue in a 2-person team and configured GitHub Actions CI/CD workflows for 3 legacy PHP websites.'
+		],
 		projects: []
 	}
 ]
@@ -169,8 +185,8 @@ const softwareExperience: ExperienceItem[] = [
 		</div>
 
 		<p class='mt-4 text-sm leading-6 text-gray-700'>
-			Backend &amp; Product Engineer — AWS/GCP cloud infrastructure, production data pipelines, and
-			multi-tenant SaaS systems (prev. Optimizely, GoZayaan).
+			Software engineer — backend and infrastructure for multi-tenant SaaS, plus speech data pipelines
+			(prev. Optimizely, GoZayaan).
 		</p>
 
 		<div class='mt-4 flex flex-wrap gap-3 text-sm font-semibold'>
@@ -193,8 +209,13 @@ const softwareExperience: ExperienceItem[] = [
 							<p class='text-xs text-gray-600'>{item.period}</p>
 							<h3 class='mt-1 text-lg font-semibold'>{item.role}</h3>
 							<p class='mt-1 text-sm text-gray-700'>{item.org}</p>
+							{item.context && (
+								<p class='mt-1 text-sm leading-6 text-gray-600'>{item.context}</p>
+							)}
 							<ul class='mt-2 list-disc pl-5 text-sm leading-6 text-gray-700'>
-								<li>{item.highlight}</li>
+								{item.highlights.map((highlight) => (
+									<li>{highlight}</li>
+								))}
 							</ul>
 
 							{item.projects.length > 0 && (
