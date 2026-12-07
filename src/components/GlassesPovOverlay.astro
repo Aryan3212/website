@@ -1,0 +1,316 @@
+---
+// Top-corner 5s Glasses button, subtle webcam squint HUD, and first-person POV glasses overlay
+---
+
+<!-- Hidden 320x240 video stream for lightweight MediaPipe FaceLandmarker inference -->
+<video
+	data-squint-video
+	playsinline
+	muted
+	width='320'
+	height='240'
+	class='sr-only'
+	aria-hidden='true'
+></video>
+
+<!-- Top-right corner Glasses button (appears after 5 seconds) -->
+<div class='fixed top-4 right-4 z-[80] flex items-center gap-2'>
+	<button
+		type='button'
+		data-wear-glasses-btn
+		data-ready='false'
+		aria-label='Put on glasses to view high-fidelity site'
+		class='squint-wear-btn pointer-events-none flex -translate-y-2 scale-95 items-center gap-2 rounded-full border-2 border-stone-950 bg-white px-3.5 py-2 text-xs font-bold tracking-wide text-stone-950 opacity-0 shadow-[3px_3px_0px_#0c0a09] transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0'
+	>
+		<svg width='22' height='12' viewBox='0 0 28 14' fill='none' aria-hidden='true' class='shrink-0'>
+			<rect
+				x='1.5'
+				y='2'
+				width='10'
+				height='9'
+				rx='3'
+				stroke='currentColor'
+				stroke-width='2'
+			></rect>
+			<rect
+				x='16.5'
+				y='2'
+				width='10'
+				height='9'
+				rx='3'
+				stroke='currentColor'
+				stroke-width='2'
+			></rect>
+			<path d='M 11.5 6 C 13 4.5, 15 4.5, 16.5 6' stroke='currentColor' stroke-width='2'></path>
+		</svg>
+		<span>Wear glasses</span>
+	</button>
+
+	<button
+		type='button'
+		data-remove-glasses-btn
+		aria-label='Reset back to the lo-fi sketch'
+		class='squint-remove-btn hidden items-center gap-2 rounded-full border border-stone-300 bg-white/95 px-3 py-1.5 text-xs font-semibold text-stone-700 shadow-sm backdrop-blur-sm transition-colors hover:border-stone-950 hover:text-stone-950'
+	>
+		<svg width='18' height='10' viewBox='0 0 28 14' fill='none' aria-hidden='true' class='shrink-0'>
+			<rect
+				x='1.5'
+				y='2'
+				width='10'
+				height='9'
+				rx='3'
+				stroke='currentColor'
+				stroke-width='2'
+			></rect>
+			<rect
+				x='16.5'
+				y='2'
+				width='10'
+				height='9'
+				rx='3'
+				stroke='currentColor'
+				stroke-width='2'
+			></rect>
+			<path d='M 11.5 6 C 13 4.5, 15 4.5, 16.5 6' stroke='currentColor' stroke-width='2'></path>
+		</svg>
+		<span data-remove-label>Glasses on · Take off</span>
+	</button>
+</div>
+
+<!-- Minimal webcam & live squint feedback pill (auto-hides once glasses are worn) -->
+<div
+	data-squint-hud
+	role='status'
+	aria-live='polite'
+	class='squint-hud fixed bottom-4 left-4 z-[75] flex items-center gap-2.5 rounded-full border border-stone-900/80 bg-white/95 px-3 py-1.5 font-mono text-[11px] text-stone-800 shadow-sm backdrop-blur-sm transition-opacity duration-300'
+>
+	<span
+		data-squint-dot
+		data-state='loading'
+		class='squint-status-dot h-2 w-2 shrink-0 rounded-full bg-amber-400'
+	></span>
+	<span data-squint-status class='whitespace-nowrap'>
+		starting webcam...
+	</span>
+	<span
+		data-squint-meter-track
+		class='h-1.5 w-10 overflow-hidden rounded-full bg-stone-200'
+		aria-hidden='true'
+	>
+		<span data-squint-meter class='block h-full w-0 rounded-full bg-stone-950'></span>
+	</span>
+	<button
+		type='button'
+		data-squint-retry
+		class='ml-0.5 hidden font-semibold text-stone-950 underline underline-offset-2 hover:text-stone-600'
+	>
+		retry
+	</button>
+</div>
+
+<!-- Full-screen first-person POV "putting on glasses" animation overlay -->
+<div
+	data-glasses-pov-overlay
+	aria-hidden='true'
+	class='glasses-pov-overlay pointer-events-none fixed inset-0 z-[95] hidden items-center justify-center overflow-hidden'
+>
+	<div data-glasses-lens-flash class='glasses-lens-flash fixed inset-0'></div>
+
+	<svg
+		data-glasses-pov-svg
+		viewBox='0 0 820 320'
+		fill='none'
+		xmlns='http://www.w3.org/2000/svg'
+		class='glasses-pov-svg relative z-10 h-auto w-[min(86vw,780px)] drop-shadow-[0_22px_36px_rgba(0,0,0,0.28)]'
+	>
+		<defs>
+			<linearGradient id='povLensGlass' x1='0%' y1='0%' x2='100%' y2='100%'>
+				<stop offset='0%' stop-color='#e0f2fe' stop-opacity='0.28'></stop>
+				<stop offset='48%' stop-color='#ffffff' stop-opacity='0.06'></stop>
+				<stop offset='100%' stop-color='#bae6fd' stop-opacity='0.18'></stop>
+			</linearGradient>
+			<linearGradient id='povFrameAcetate' x1='0%' y1='0%' x2='0%' y2='100%'>
+				<stop offset='0%' stop-color='#292524'></stop>
+				<stop offset='50%' stop-color='#1c1917'></stop>
+				<stop offset='100%' stop-color='#0c0a09'></stop>
+			</linearGradient>
+		</defs>
+
+		<!-- Perspective-foreshortened temple arms angling outward toward the wearer's ears -->
+		<path
+			d='M 92 92 L 10 56 L 6 76 L 90 116 Z'
+			fill='#1c1917'
+			stroke='#0c0a09'
+			stroke-width='3'
+			stroke-linejoin='round'
+		></path>
+		<path
+			d='M 728 92 L 810 56 L 814 76 L 730 116 Z'
+			fill='#1c1917'
+			stroke='#0c0a09'
+			stroke-width='3'
+			stroke-linejoin='round'
+		></path>
+
+		<!-- Subtle hinge rivets -->
+		<rect x='94' y='98' width='12' height='7' rx='2' fill='#a8a29e'></rect>
+		<rect x='714' y='98' width='12' height='7' rx='2' fill='#a8a29e'></rect>
+
+		<!-- Left lens fill + specular reflection streaks -->
+		<rect x='110' y='64' width='260' height='196' rx='54' fill='url(#povLensGlass)'></rect>
+		<path d='M 152 86 L 210 86 L 154 230 L 132 230 Z' fill='#ffffff' fill-opacity='0.26'></path>
+		<path d='M 224 86 L 244 86 L 188 230 L 176 230 Z' fill='#ffffff' fill-opacity='0.16'></path>
+
+		<!-- Right lens fill + specular reflection streaks -->
+		<rect x='450' y='64' width='260' height='196' rx='54' fill='url(#povLensGlass)'></rect>
+		<path d='M 492 86 L 550 86 L 494 230 L 472 230 Z' fill='#ffffff' fill-opacity='0.26'></path>
+		<path d='M 564 86 L 584 86 L 528 230 L 516 230 Z' fill='#ffffff' fill-opacity='0.16'></path>
+
+		<!-- Bold dark acetate rims -->
+		<rect
+			x='104'
+			y='58'
+			width='272'
+			height='208'
+			rx='58'
+			stroke='url(#povFrameAcetate)'
+			stroke-width='20'
+		></rect>
+		<rect
+			x='444'
+			y='58'
+			width='272'
+			height='208'
+			rx='58'
+			stroke='url(#povFrameAcetate)'
+			stroke-width='20'
+		></rect>
+
+		<!-- Keyhole nose bridge -->
+		<path
+			d='M 372 126 C 392 104, 428 104, 448 126'
+			stroke='#1c1917'
+			stroke-width='20'
+			stroke-linecap='round'
+		></path>
+		<path
+			d='M 382 146 C 398 134, 422 134, 438 146'
+			stroke='#44403c'
+			stroke-width='5'
+			stroke-linecap='round'
+		></path>
+	</svg>
+</div>
+
+<style>
+	.squint-wear-btn[data-ready='true'] {
+		opacity: 1;
+		pointer-events: auto;
+		transform: translateY(0) scale(1);
+	}
+
+	:global([data-glasses-worn='true']) .squint-wear-btn {
+		display: none;
+	}
+
+	:global([data-glasses-worn='true']) .squint-remove-btn {
+		display: inline-flex;
+	}
+
+	:global([data-glasses-worn='true']) .squint-hud {
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.squint-status-dot[data-state='loading'] {
+		background-color: #f59e0b;
+		animation: squintPulse 1.3s ease-in-out infinite;
+	}
+
+	.squint-status-dot[data-state='tracking'] {
+		background-color: #16a34a;
+	}
+
+	.squint-status-dot[data-state='squinting'] {
+		background-color: #0c0a09;
+		box-shadow: 0 0 0 3px rgba(12, 10, 9, 0.18);
+	}
+
+	.squint-status-dot[data-state='no-face'] {
+		background-color: #eab308;
+	}
+
+	.squint-status-dot[data-state='off'] {
+		background-color: #a8a29e;
+	}
+
+	.glasses-pov-overlay.is-playing {
+		display: flex;
+	}
+
+	.glasses-pov-overlay.is-playing .glasses-pov-svg {
+		animation: povPutOnGlasses 1150ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+		will-change: transform, opacity;
+	}
+
+	.glasses-pov-overlay.is-playing .glasses-lens-flash {
+		animation: povLensFocus 1080ms ease-in-out forwards;
+		will-change: backdrop-filter, opacity;
+	}
+
+	@keyframes squintPulse {
+		0%,
+		100% {
+			opacity: 1;
+		}
+		50% {
+			opacity: 0.35;
+		}
+	}
+
+	@keyframes povPutOnGlasses {
+		0% {
+			transform: translate(38vw, -40vh) scale(0.09) rotate(14deg);
+			opacity: 0.85;
+		}
+		38% {
+			transform: translate(0vw, 0vh) scale(0.96) rotate(-1.5deg);
+			opacity: 1;
+		}
+		54% {
+			transform: translate(0vw, 1vh) scale(1.05) rotate(0deg);
+			opacity: 1;
+		}
+		84% {
+			transform: translate(0vw, 2.5vh) scale(2.4) rotate(0deg);
+			opacity: 0.82;
+		}
+		100% {
+			transform: translate(0vw, 1vh) scale(3.25) rotate(0deg);
+			opacity: 0;
+		}
+	}
+
+	@keyframes povLensFocus {
+		0% {
+			backdrop-filter: blur(0px);
+			-webkit-backdrop-filter: blur(0px);
+			background: rgba(255, 255, 255, 0);
+		}
+		42% {
+			backdrop-filter: blur(9px);
+			-webkit-backdrop-filter: blur(9px);
+			background: rgba(240, 249, 255, 0.14);
+		}
+		64% {
+			backdrop-filter: blur(2px);
+			-webkit-backdrop-filter: blur(2px);
+			background: rgba(255, 255, 255, 0.04);
+		}
+		100% {
+			backdrop-filter: blur(0px);
+			-webkit-backdrop-filter: blur(0px);
+			background: rgba(255, 255, 255, 0);
+		}
+	}
+</style>

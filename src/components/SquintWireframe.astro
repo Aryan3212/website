@@ -1,0 +1,1089 @@
+---
+import type { CollectionEntry } from 'astro:content'
+
+type Props = {
+	posts: CollectionEntry<'blog'>[]
+}
+
+const { posts } = Astro.props
+
+const sortedPosts = [...posts].sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+
+type SketchGroup = {
+	key: string
+	label: string
+	posts: CollectionEntry<'blog'>[]
+}
+
+const groupedByMonth = new Map<string, SketchGroup>()
+for (const post of sortedPosts) {
+	const date = post.data.pubDate
+	const key = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`
+	if (!groupedByMonth.has(key)) {
+		groupedByMonth.set(key, {
+			key,
+			label: date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+			posts: []
+		})
+	}
+	groupedByMonth.get(key)!.posts.push(post)
+}
+const sketchGroups = Array.from(groupedByMonth.values())
+---
+
+<div class='sketch-root min-h-screen bg-white text-black select-none'>
+	<div class='mt-4 grid gap-12 overflow-hidden px-5 antialiased sm:mx-auto sm:max-w-2xl sm:px-8 md:max-w-6xl md:overflow-visible lg:px-0'>
+		<!-- Sketchy Navbar matching Header.astro (h-12) -->
+		<header class='relative flex h-12 items-center justify-between gap-4'>
+			<div class='flex items-center gap-4'>
+				<a href='/' class='sketch-hand text-sm font-bold tracking-[0.14em] underline decoration-2'>
+					[HOME]
+				</a>
+				<a
+					href='/blog'
+					class='sketch-hand text-sm font-bold tracking-[0.14em] underline decoration-2'
+				>
+					[BLOG]
+				</a>
+			</div>
+
+			<div class='hidden items-center gap-6 md:flex'>
+				<div class='flex items-center gap-3'>
+					<a
+						href='/tags'
+						class='sketch-hand text-sm font-bold tracking-[0.12em] underline decoration-2'
+					>
+						[TAGS]
+					</a>
+					<!-- Sketchy search magnifier doodle -->
+					<svg
+						width='20'
+						height='20'
+						viewBox='0 0 22 22'
+						fill='none'
+						shape-rendering='crispEdges'
+						aria-hidden='true'
+					>
+						<path
+							d='M 9 3 C 4 4, 3 12, 9 14 C 14 15, 16 7, 11 4 L 8 3 M 14 14 L 20 20'
+							stroke='#111111'
+							stroke-width='1.7'
+						></path>
+					</svg>
+				</div>
+
+				<div class='sketch-hand flex items-center gap-3.5 text-sm'>
+					<span class='inline-flex items-center gap-1'>
+						<svg
+							width='64'
+							height='10'
+							viewBox='0 0 64 10'
+							fill='none'
+							shape-rendering='crispEdges'
+							aria-hidden='true'
+						>
+							<path
+								d='M 1 6 C 7 2, 13 9, 20 5 C 27 2, 34 9, 41 5 C 48 2, 55 8, 63 5'
+								stroke='#111111'
+								stroke-width='1.5'
+							></path>
+						</svg>
+						<span>@gmail.com</span>
+					</span>
+					<span>·</span>
+					<a
+						href='https://github.com/aryan3212'
+						target='_blank'
+						rel='noopener noreferrer'
+						class='underline underline-offset-4'
+					>
+						GitHub
+					</a>
+					<a
+						href='https://www.linkedin.com/in/aryanrahman3212/'
+						target='_blank'
+						rel='noopener noreferrer'
+						class='underline underline-offset-4'
+					>
+						LinkedIn
+					</a>
+					<a
+						href='https://x.com/aryantwitting'
+						target='_blank'
+						rel='noopener noreferrer'
+						class='underline underline-offset-4'
+					>
+						X
+					</a>
+				</div>
+			</div>
+
+			<!-- Mobile sketchy menu bars -->
+			<div class='flex items-center gap-3 md:hidden' aria-hidden='true'>
+				<svg width='24' height='18' viewBox='0 0 24 18' fill='none' shape-rendering='crispEdges'>
+					<path
+						d='M 2 3 L 22 4 M 2 9 L 21 9 M 3 15 L 22 14'
+						stroke='#111111'
+						stroke-width='1.8'
+					></path>
+				</svg>
+			</div>
+		</header>
+
+		<!-- Main portfolio column matching index.astro (max-w-3xl mx-auto) -->
+		<section class='mx-auto mt-4 w-full max-w-3xl'>
+			<!-- Hero Bio: 80x80 wobbly portrait doodle + ARYAN RAHMAN + deadpan intro -->
+			<div class='flex items-center gap-4'>
+				<svg
+					width='80'
+					height='80'
+					viewBox='0 0 80 80'
+					fill='none'
+					shape-rendering='crispEdges'
+					aria-hidden='true'
+					class='h-20 w-20 shrink-0'
+				>
+					<!-- Wobbly circle border with slight overlap -->
+					<path
+						d='M 36 5 C 16 6, 5 22, 6 42 C 7 61, 21 75, 42 74 C 62 73, 75 58, 74 38 C 73 18, 57 5, 37 6 L 31 9'
+						stroke='#111111'
+						stroke-width='1.8'
+					></path>
+					<!-- Messy MS-Paint hair scribble -->
+					<path
+						d='M 22 25 C 27 16, 36 14, 44 15 C 52 16, 58 21, 60 27 C 52 21, 41 19, 30 23'
+						stroke='#111111'
+						stroke-width='1.6'
+					></path>
+					<!-- Squinty eyes (-  -) & slight cheekbone lines -->
+					<path
+						d='M 27 37 L 36 36 M 46 36 L 55 37 M 28 41 C 31 40, 34 40, 36 41 M 46 41 C 49 40, 52 40, 54 41'
+						stroke='#111111'
+						stroke-width='1.6'
+					></path>
+					<!-- Nose & slight smile -->
+					<path
+						d='M 41 39 L 39 47 L 43 47 M 33 54 C 38 58, 45 57, 49 53'
+						stroke='#111111'
+						stroke-width='1.5'
+					></path>
+					<!-- Shoulders -->
+					<path d='M 20 69 C 26 62, 54 62, 61 69' stroke='#111111' stroke-width='1.5'></path>
+				</svg>
+
+				<div class='min-w-0'>
+					<h1 class='sketch-hand text-3xl font-bold tracking-tight text-black'>ARYAN RAHMAN</h1>
+					<p
+						class='mt-1 text-sm leading-6 text-black'
+						style='font-family: Arial, Helvetica, sans-serif;'
+					>
+						hello my name is aryan — software engineer (backend, infra &amp; speech data · prev.
+						<span class='sketch-hand font-bold'>Optimizely</span>,
+						<span class='sketch-hand font-bold'>GoZayaan</span>)
+					</p>
+				</div>
+			</div>
+
+			<!-- Quick Links Row -->
+			<div class='sketch-hand mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-bold'>
+				<span class='underline underline-offset-4'>[Resume ↗]</span>
+				<span class='underline underline-offset-4'>[Experience]</span>
+				<span class='underline underline-offset-4'>[Projects]</span>
+				<span class='underline underline-offset-4'>[Case Studies]</span>
+			</div>
+
+			<!-- 2x2 Technical Skills Grid with wobbly top & bottom dividers -->
+			<div class='sketch-box-y mt-5 grid gap-x-8 gap-y-2.5 py-4 text-xs leading-5 sm:grid-cols-2'>
+				<div class='flex flex-wrap items-center gap-1.5'>
+					<span class='sketch-hand font-bold uppercase tracking-wider'>LANGUAGES:</span>
+					<span class='sketch-hand'>Python, TS, Go</span>
+					<svg width='74' height='10' viewBox='0 0 74 10' fill='none' shape-rendering='crispEdges'>
+						<path
+							d='M 1 6 C 8 2, 16 9, 24 5 C 32 2, 40 9, 49 5 C 57 2, 65 8, 73 5'
+							stroke='#111111'
+							stroke-width='1.4'
+						></path>
+					</svg>
+				</div>
+				<div class='flex flex-wrap items-center gap-1.5'>
+					<span class='sketch-hand font-bold uppercase tracking-wider'>CLOUD &amp; INFRA:</span>
+					<span class='sketch-hand'>AWS CloudFront, λ@Edge, K8s</span>
+					<svg width='68' height='10' viewBox='0 0 68 10' fill='none' shape-rendering='crispEdges'>
+						<path
+							d='M 1 5 C 8 9, 16 2, 24 6 C 32 9, 41 2, 49 6 C 56 8, 62 3, 67 6'
+							stroke='#111111'
+							stroke-width='1.4'
+						></path>
+					</svg>
+				</div>
+				<div class='flex flex-wrap items-center gap-1.5'>
+					<span class='sketch-hand font-bold uppercase tracking-wider'>BACKEND &amp; DATA:</span>
+					<span class='sketch-hand'>Postgres, Redis, PyTorch</span>
+					<svg width='76' height='10' viewBox='0 0 76 10' fill='none' shape-rendering='crispEdges'>
+						<path
+							d='M 1 6 C 9 2, 17 9, 25 5 C 33 2, 41 9, 50 5 C 58 2, 66 8, 75 5'
+							stroke='#111111'
+							stroke-width='1.4'
+						></path>
+					</svg>
+				</div>
+				<div class='flex flex-wrap items-center gap-1.5'>
+					<span class='sketch-hand font-bold uppercase tracking-wider'>
+						FRONTEND &amp; TESTING:
+					</span>
+					<span class='sketch-hand'>React, Next, Vue</span>
+					<svg width='72' height='10' viewBox='0 0 72 10' fill='none' shape-rendering='crispEdges'>
+						<path
+							d='M 1 5 C 8 8, 16 2, 25 6 C 33 9, 42 2, 50 6 C 58 8, 65 3, 71 5'
+							stroke='#111111'
+							stroke-width='1.4'
+						></path>
+					</svg>
+				</div>
+			</div>
+
+			<!-- WORK EXPERIENCE (5 Roles + 2 Hand-Drawn Proof Cards matching index.astro) -->
+			<section aria-label='Work experience wireframe' class='mt-10'>
+				<h2 class='sketch-hand text-2xl font-bold tracking-tight text-black'>WORK EXPERIENCE</h2>
+
+				<ol class='mt-5 space-y-8'>
+					<!-- 1. Research & Systems Engineer · BRAC University -->
+					<li class='sketch-divider-b pb-8'>
+						<div class='flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4'>
+							<h3 class='sketch-hand text-base font-bold sm:text-lg'>
+								Research &amp; Systems Eng · BRAC Univ
+							</h3>
+							<p class='sketch-hand shrink-0 text-xs'>Sep 2025 – Sep 2026</p>
+						</div>
+						<ul class='mt-3 space-y-2.5 pl-4 text-sm'>
+							<li class='flex flex-wrap items-center gap-2'>
+								<span class='sketch-hand'>• PyTorch audio pipeline (2000 hrs)</span>
+								<svg
+									width='165'
+									height='10'
+									viewBox='0 0 165 10'
+									fill='none'
+									shape-rendering='crispEdges'
+									class='max-w-full'
+								>
+									<path
+										d='M 1 6 C 10 2, 19 9, 29 5 C 39 2, 48 9, 59 5 C 69 2, 79 9, 90 5 C 101 2, 111 9, 122 5 C 133 2, 144 9, 163 5'
+										stroke='#111111'
+										stroke-width='1.5'
+									></path>
+								</svg>
+							</li>
+							<li class='flex flex-wrap items-center gap-2'>
+								<span class='sketch-hand'>• eval harnesses (ASR, speaker, emotion)</span>
+								<svg
+									width='132'
+									height='10'
+									viewBox='0 0 132 10'
+									fill='none'
+									shape-rendering='crispEdges'
+									class='max-w-full'
+								>
+									<path
+										d='M 1 5 C 10 9, 20 2, 31 6 C 42 9, 53 2, 64 6 C 75 9, 86 2, 98 6 C 109 9, 120 3, 130 6'
+										stroke='#111111'
+										stroke-width='1.5'
+									></path>
+								</svg>
+							</li>
+						</ul>
+					</li>
+
+					<!-- 2. Software Engineer · Optimizely + Hand-Drawn CloudFront/Lambda@Edge Proof Card -->
+					<li class='sketch-divider-b pb-8'>
+						<div class='flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4'>
+							<h3 class='sketch-hand text-base font-bold sm:text-lg'>
+								Software Engineer · Optimizely
+							</h3>
+							<p class='sketch-hand shrink-0 text-xs'>May 2024 – Aug 2025</p>
+						</div>
+						<div class='mt-1.5 flex items-center gap-2'>
+							<span class='sketch-hand text-xs'>Enterprise SaaS (Fortune 500)</span>
+							<svg
+								width='120'
+								height='9'
+								viewBox='0 0 120 9'
+								fill='none'
+								shape-rendering='crispEdges'
+							>
+								<path
+									d='M 1 5 C 10 2, 19 8, 29 5 C 39 2, 49 8, 60 5 C 71 2, 82 8, 93 5 C 103 2, 111 7, 118 4'
+									stroke='#111111'
+									stroke-width='1.3'
+								></path>
+							</svg>
+						</div>
+						<ul class='mt-3 space-y-2.5 pl-4 text-sm'>
+							<li class='flex flex-wrap items-center gap-2'>
+								<span class='sketch-hand'>• CloudFront, Lambda@Edge, DynamoDB (~1M req/day)</span>
+								<svg
+									width='140'
+									height='10'
+									viewBox='0 0 140 10'
+									fill='none'
+									shape-rendering='crispEdges'
+								>
+									<path
+										d='M 1 6 C 11 2, 21 9, 32 5 C 43 2, 54 9, 66 5 C 78 2, 89 9, 101 5 C 113 2, 125 8, 138 5'
+										stroke='#111111'
+										stroke-width='1.5'
+									></path>
+								</svg>
+							</li>
+							<li class='flex flex-wrap items-center gap-2'>
+								<span class='sketch-hand'>• SLA incidents (K8s, OpenSearch, CloudWatch)</span>
+								<svg
+									width='115'
+									height='10'
+									viewBox='0 0 115 10'
+									fill='none'
+									shape-rendering='crispEdges'
+								>
+									<path
+										d='M 1 5 C 10 9, 20 2, 31 6 C 42 9, 53 2, 65 6 C 77 9, 89 2, 101 6 C 107 8, 111 4, 114 6'
+										stroke='#111111'
+										stroke-width='1.5'
+									></path>
+								</svg>
+							</li>
+							<li class='flex flex-wrap items-center gap-2'>
+								<span class='sketch-hand'>• automated tests across 3 services (&gt;80%)</span>
+								<svg
+									width='125'
+									height='10'
+									viewBox='0 0 125 10'
+									fill='none'
+									shape-rendering='crispEdges'
+								>
+									<path
+										d='M 1 6 C 10 2, 20 9, 31 5 C 42 2, 53 9, 65 5 C 77 2, 88 9, 100 5 C 110 2, 117 8, 124 5'
+										stroke='#111111'
+										stroke-width='1.5'
+									></path>
+								</svg>
+							</li>
+							<li class='flex flex-wrap items-center gap-2'>
+								<span class='sketch-hand'>• passcode asset viewer &amp; analytics</span>
+								<svg
+									width='105'
+									height='10'
+									viewBox='0 0 105 10'
+									fill='none'
+									shape-rendering='crispEdges'
+								>
+									<path
+										d='M 1 5 C 10 8, 20 2, 31 6 C 42 9, 54 2, 66 6 C 78 9, 90 3, 103 5'
+										stroke='#111111'
+										stroke-width='1.5'
+									></path>
+								</svg>
+							</li>
+						</ul>
+
+						<!-- Hand-drawn Proof Card mirroring custom-url.png -->
+						<div class='sketch-card mt-4 p-3.5'>
+							<div class='sketch-hand flex flex-wrap items-baseline justify-between gap-2 text-xs'>
+								<p class='font-bold uppercase tracking-wider'>
+									CUSTOM URL ARCHITECTURE (~1M REQ/DAY)
+								</p>
+								<span class='font-bold underline'>[Read Case Study →]</span>
+							</div>
+							<div class='mt-3'>
+								<svg
+									viewBox='0 0 680 220'
+									fill='none'
+									shape-rendering='crispEdges'
+									class='h-auto max-h-[340px] w-full'
+									aria-label='Sketch of CloudFront and Lambda@Edge multi-tenant routing diagram'
+								>
+									<!-- Outer sketchy frame -->
+									<path
+										d='M 6 8 C 180 4, 480 5, 673 9 C 676 62, 675 162, 672 212 C 490 216, 185 215, 7 211 C 4 155, 4 58, 6 8'
+										stroke='#111111'
+										stroke-width='1.6'
+									></path>
+									<!-- [User / Browser] box -->
+									<path
+										d='M 24 80 L 116 78 L 117 136 L 23 137 Z'
+										stroke='#111111'
+										stroke-width='1.6'
+									></path>
+									<text x='42' y='105' fill='#111111' class='sketch-svg-text' font-size='13'>
+										Browser
+									</text>
+									<text x='36' y='124' fill='#111111' class='sketch-svg-text' font-size='11'>
+										brand.com/*
+									</text>
+									<!-- Arrow 1 -->
+									<path
+										d='M 122 108 L 172 107 M 164 101 L 173 107 L 165 113'
+										stroke='#111111'
+										stroke-width='1.6'
+									></path>
+									<!-- (CloudFront CDN) wobbly cloud/oval -->
+									<path
+										d='M 192 84 C 194 64, 224 58, 242 66 C 258 54, 294 60, 298 79 C 316 82, 319 110, 304 124 C 306 142, 274 148, 252 142 C 232 148, 198 144, 192 126 C 176 122, 176 92, 192 84'
+										stroke='#111111'
+										stroke-width='1.6'
+									></path>
+									<text x='204' y='104' fill='#111111' class='sketch-svg-text' font-size='13'>
+										CloudFront
+									</text>
+									<text x='218' y='122' fill='#111111' class='sketch-svg-text' font-size='11'>
+										Edge CDN
+									</text>
+									<!-- Arrow 2 -->
+									<path
+										d='M 318 108 L 368 107 M 360 101 L 369 107 L 361 113'
+										stroke='#111111'
+										stroke-width='1.6'
+									></path>
+									<!-- [Lambda@Edge] box -->
+									<path
+										d='M 374 72 L 498 74 L 497 142 L 373 140 Z'
+										stroke='#111111'
+										stroke-width='1.6'
+									></path>
+									<text x='392' y='103' fill='#111111' class='sketch-svg-text' font-size='14'>
+										λ Lambda@Edge
+									</text>
+									<text x='396' y='124' fill='#111111' class='sketch-svg-text' font-size='11'>
+										tenant routing
+									</text>
+									<!-- Split arrows to DynamoDB & S3 -->
+									<path
+										d='M 502 92 L 548 62 M 540 60 L 549 62 L 545 70 M 502 122 L 548 152 M 545 144 L 549 152 L 540 154'
+										stroke='#111111'
+										stroke-width='1.6'
+									></path>
+									<!-- (DynamoDB) cylinder -->
+									<path
+										d='M 556 42 C 556 32, 646 32, 646 42 C 646 52, 556 52, 556 42 M 556 42 L 557 84 C 557 94, 646 94, 646 84 L 646 42'
+										stroke='#111111'
+										stroke-width='1.6'
+									></path>
+									<text x='569' y='72' fill='#111111' class='sketch-svg-text' font-size='12'>
+										DynamoDB
+									</text>
+									<!-- [S3 Assets] box -->
+									<path
+										d='M 556 126 L 648 125 L 647 182 L 555 183 Z'
+										stroke='#111111'
+										stroke-width='1.6'
+									></path>
+									<text x='571' y='158' fill='#111111' class='sketch-svg-text' font-size='13'>
+										S3 Assets
+									</text>
+								</svg>
+							</div>
+						</div>
+					</li>
+
+					<!-- 3. Software Engineer · GoZayaan + 2-Column Hand-Drawn SEO Chart & Browser Proof Card -->
+					<li class='sketch-divider-b pb-8'>
+						<div class='flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4'>
+							<h3 class='sketch-hand text-base font-bold sm:text-lg'>
+								Software Engineer · GoZayaan
+							</h3>
+							<p class='sketch-hand shrink-0 text-xs'>Dec 2022 – Mar 2024</p>
+						</div>
+						<div class='mt-1.5 flex items-center gap-2'>
+							<span class='sketch-hand text-xs'>Leading OTA (BD · SG · PK · LK)</span>
+							<svg
+								width='112'
+								height='9'
+								viewBox='0 0 112 9'
+								fill='none'
+								shape-rendering='crispEdges'
+							>
+								<path
+									d='M 1 5 C 10 2, 20 8, 30 5 C 40 2, 51 8, 62 5 C 73 2, 84 8, 95 5 C 102 3, 107 6, 110 4'
+									stroke='#111111'
+									stroke-width='1.3'
+								></path>
+							</svg>
+						</div>
+						<ul class='mt-3 space-y-2.5 pl-4 text-sm'>
+							<li class='flex flex-wrap items-center gap-2'>
+								<span class='sketch-hand'>• drag-and-drop SEO builder (33k → 116k/mo, 3.5x)</span>
+								<svg
+									width='140'
+									height='10'
+									viewBox='0 0 140 10'
+									fill='none'
+									shape-rendering='crispEdges'
+								>
+									<path
+										d='M 1 6 C 11 2, 21 9, 32 5 C 43 2, 54 9, 66 5 C 78 2, 89 9, 101 5 C 113 2, 125 8, 138 5'
+										stroke='#111111'
+										stroke-width='1.5'
+									></path>
+								</svg>
+							</li>
+							<li class='flex flex-wrap items-center gap-2'>
+								<span class='sketch-hand'>• migrated 500k-line Vue 2 → Nuxt 2</span>
+								<svg
+									width='110'
+									height='10'
+									viewBox='0 0 110 10'
+									fill='none'
+									shape-rendering='crispEdges'
+								>
+									<path
+										d='M 1 5 C 10 8, 20 2, 31 6 C 42 9, 54 2, 66 6 C 78 9, 91 3, 108 5'
+										stroke='#111111'
+										stroke-width='1.5'
+									></path>
+								</svg>
+							</li>
+							<li class='flex flex-wrap items-center gap-2'>
+								<span class='sketch-hand'>• OpenStreetMap hotel search, KYC, Gift Cards</span>
+								<svg
+									width='105'
+									height='10'
+									viewBox='0 0 105 10'
+									fill='none'
+									shape-rendering='crispEdges'
+								>
+									<path
+										d='M 1 6 C 10 2, 20 9, 31 5 C 42 2, 53 9, 65 5 C 77 2, 89 8, 103 5'
+										stroke='#111111'
+										stroke-width='1.5'
+									></path>
+								</svg>
+							</li>
+							<li class='flex flex-wrap items-center gap-2'>
+								<span class='sketch-hand'>• mentored trainee engineer</span>
+								<svg
+									width='120'
+									height='10'
+									viewBox='0 0 120 10'
+									fill='none'
+									shape-rendering='crispEdges'
+								>
+									<path
+										d='M 1 5 C 10 9, 20 2, 31 6 C 42 9, 54 2, 66 6 C 78 9, 92 2, 118 5'
+										stroke='#111111'
+										stroke-width='1.5'
+									></path>
+								</svg>
+							</li>
+						</ul>
+
+						<!-- 2-Column Hand-Drawn Proof Card mirroring GoZayaan SEO chart & live page screenshot -->
+						<div class='sketch-card mt-4 p-3.5'>
+							<div class='sketch-hand flex flex-wrap items-baseline justify-between gap-2 text-xs'>
+								<p class='font-bold uppercase tracking-wider'>
+									SEO WEBPAGE BUILDER — 33K → 116K/MONTH
+								</p>
+								<span class='font-bold underline'>[Read Case Study →]</span>
+							</div>
+							<div class='mt-3 grid gap-3 sm:grid-cols-2'>
+								<!-- Left: Sketchy Search Console upward graph -->
+								<figure>
+									<svg
+										viewBox='0 0 320 190'
+										fill='none'
+										shape-rendering='crispEdges'
+										class='h-auto max-h-[220px] w-full'
+										aria-label='Sketch of Search Console traffic chart jumping 3.5x'
+									>
+										<path
+											d='M 6 6 L 314 7 L 313 183 L 7 184 Z'
+											stroke='#111111'
+											stroke-width='1.5'
+										></path>
+										<!-- Axes -->
+										<path d='M 36 28 L 36 156 L 296 155' stroke='#111111' stroke-width='1.6'></path>
+										<!-- Flat then hockey-stick growth curve -->
+										<path
+											d='M 40 132 L 72 135 L 106 128 L 138 130 L 172 104 L 206 82 L 242 54 L 284 32'
+											stroke='#111111'
+											stroke-width='2.2'
+										></path>
+										<path d='M 274 30 L 286 31 L 282 42' stroke='#111111' stroke-width='1.8'></path>
+										<text x='46' y='124' fill='#111111' class='sketch-svg-text' font-size='12'>
+											33k
+										</text>
+										<text x='214' y='44' fill='#111111' class='sketch-svg-text' font-size='13'>
+											116k/mo!
+										</text>
+									</svg>
+									<figcaption class='sketch-hand mt-1.5 text-xs'>
+										Search Console growth after launch
+									</figcaption>
+								</figure>
+
+								<!-- Right: Sketchy GoZayaan live webpage wireframe -->
+								<figure>
+									<svg
+										viewBox='0 0 320 190'
+										fill='none'
+										shape-rendering='crispEdges'
+										class='h-auto max-h-[220px] w-full'
+										aria-label='Sketch of GoZayaan SEO webpage builder screenshot'
+									>
+										<path
+											d='M 6 6 L 314 7 L 313 183 L 7 184 Z'
+											stroke='#111111'
+											stroke-width='1.5'
+										></path>
+										<!-- Browser titlebar + dots -->
+										<path
+											d='M 6 28 L 314 27 M 18 17 L 22 17 M 29 17 L 33 17 M 40 17 L 44 17'
+											stroke='#111111'
+											stroke-width='1.5'
+										></path>
+										<text x='62' y='21' fill='#111111' class='sketch-svg-text' font-size='10'>
+											gozayaan.com/route/saint-martin-ship
+										</text>
+										<!-- Hero banner + boat doodle -->
+										<path
+											d='M 20 38 L 300 39 L 299 94 L 19 93 Z'
+											stroke='#111111'
+											stroke-width='1.4'
+										></path>
+										<path
+											d='M 118 76 L 198 76 L 186 86 L 128 86 Z M 156 76 L 156 50 L 178 68 L 156 68'
+											stroke='#111111'
+											stroke-width='1.4'
+										></path>
+										<!-- Editable table wireframe rows -->
+										<path
+											d='M 20 106 L 300 105 L 299 172 L 19 171 Z M 20 128 L 299 128 M 20 150 L 299 150 M 116 106 L 115 171 M 212 106 L 211 171'
+											stroke='#111111'
+											stroke-width='1.3'
+										></path>
+									</svg>
+									<figcaption class='sketch-hand mt-1.5 text-xs font-bold underline'>
+										[Open Live Page ↗]
+									</figcaption>
+								</figure>
+							</div>
+						</div>
+					</li>
+
+					<!-- 4. Software Engineer · Shotero -->
+					<li class='sketch-divider-b pb-8'>
+						<div class='flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4'>
+							<h3 class='sketch-hand text-base font-bold sm:text-lg'>
+								Software Engineer · Shotero
+							</h3>
+							<p class='sketch-hand shrink-0 text-xs'>Feb 2022 – Aug 2022</p>
+						</div>
+						<ul class='mt-3 space-y-2 pl-4 text-sm'>
+							<li class='flex flex-wrap items-center gap-2'>
+								<span class='sketch-hand'>• shareable Lean Canvas tool ↗</span>
+								<svg
+									width='130'
+									height='10'
+									viewBox='0 0 130 10'
+									fill='none'
+									shape-rendering='crispEdges'
+								>
+									<path
+										d='M 1 6 C 10 2, 20 9, 31 5 C 42 2, 53 9, 65 5 C 77 2, 89 9, 102 5 C 112 2, 121 8, 129 5'
+										stroke='#111111'
+										stroke-width='1.5'
+									></path>
+								</svg>
+							</li>
+						</ul>
+					</li>
+
+					<!-- 5. Web Development Intern · YY Ventures -->
+					<li>
+						<div class='flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4'>
+							<h3 class='sketch-hand text-base font-bold sm:text-lg'>
+								Web Dev Intern · YY Ventures
+							</h3>
+							<p class='sketch-hand shrink-0 text-xs'>Sep 2021 – Nov 2021</p>
+						</div>
+						<ul class='mt-3 space-y-2 pl-4 text-sm'>
+							<li class='flex flex-wrap items-center gap-2'>
+								<span class='sketch-hand'>• 4 client web apps · GitHub Actions CI/CD</span>
+								<svg
+									width='140'
+									height='10'
+									viewBox='0 0 140 10'
+									fill='none'
+									shape-rendering='crispEdges'
+								>
+									<path
+										d='M 1 5 C 11 9, 21 2, 32 6 C 43 9, 55 2, 67 6 C 79 9, 91 2, 104 6 C 116 9, 127 3, 138 6'
+										stroke='#111111'
+										stroke-width='1.5'
+									></path>
+								</svg>
+							</li>
+						</ul>
+					</li>
+				</ol>
+			</section>
+
+			<!-- SELECTED PROJECTS (2 Projects + AWS Architecture Sketch Card) -->
+			<section aria-label='Selected projects wireframe' class='sketch-divider-t mt-12 pt-10'>
+				<h2 class='sketch-hand text-2xl font-bold tracking-tight text-black'>SELECTED PROJECTS</h2>
+
+				<ol class='mt-5 space-y-7'>
+					<!-- Project 1: Image Optimization Pipeline for AWS -->
+					<li class='sketch-divider-b pb-7'>
+						<div class='flex flex-wrap items-baseline justify-between gap-2'>
+							<h3 class='sketch-hand text-base font-bold sm:text-lg'>
+								Image Optimization Pipeline for AWS
+							</h3>
+							<span class='sketch-hand text-xs font-bold underline'>[GitHub ↗]</span>
+						</div>
+						<p class='sketch-hand mt-1 text-xs'>
+							Terraform · AWS CloudFront · Lambda · S3 · Node.js/Sharp
+						</p>
+						<ul class='mt-2.5 space-y-2 pl-4 text-sm'>
+							<li class='flex flex-wrap items-center gap-2'>
+								<span class='sketch-hand'>
+									• open-source Terraform module (WebP/AVIF, -50% size)
+								</span>
+								<svg
+									width='120'
+									height='10'
+									viewBox='0 0 120 10'
+									fill='none'
+									shape-rendering='crispEdges'
+								>
+									<path
+										d='M 1 6 C 10 2, 20 9, 31 5 C 42 2, 54 9, 66 5 C 78 2, 91 9, 104 5 C 110 3, 115 7, 119 5'
+										stroke='#111111'
+										stroke-width='1.5'
+									></path>
+								</svg>
+							</li>
+							<li class='flex flex-wrap items-center gap-2'>
+								<span class='sketch-hand'>• 80k req/mo on AWS Free Tier (10x Vercel)</span>
+								<svg
+									width='110'
+									height='10'
+									viewBox='0 0 110 10'
+									fill='none'
+									shape-rendering='crispEdges'
+								>
+									<path
+										d='M 1 5 C 10 9, 20 2, 31 6 C 42 9, 54 2, 66 6 C 78 9, 91 2, 108 5'
+										stroke='#111111'
+										stroke-width='1.5'
+									></path>
+								</svg>
+							</li>
+						</ul>
+
+						<!-- Hand-drawn AWS Pipeline Architecture Proof Card -->
+						<div class='sketch-card mt-4 p-3.5'>
+							<div class='sketch-hand flex flex-wrap items-baseline justify-between gap-2 text-xs'>
+								<p class='font-bold uppercase tracking-wider'>
+									ARCHITECTURE — CLOUDFRONT, LAMBDA FALLBACK &amp; PRIVATE S3
+								</p>
+								<span class='font-bold underline'>[GitHub ↗]</span>
+							</div>
+							<div class='mt-3'>
+								<svg
+									viewBox='0 0 680 210'
+									fill='none'
+									shape-rendering='crispEdges'
+									class='h-auto max-h-[340px] w-full'
+									aria-label='Sketch of AWS image optimization pipeline architecture'
+								>
+									<path
+										d='M 6 8 C 185 4, 485 5, 673 9 C 676 62, 675 154, 672 202 C 485 206, 185 205, 7 201 C 4 150, 4 56, 6 8'
+										stroke='#111111'
+										stroke-width='1.6'
+									></path>
+									<!-- Request box -->
+									<path
+										d='M 24 76 L 116 77 L 115 132 L 23 131 Z'
+										stroke='#111111'
+										stroke-width='1.6'
+									></path>
+									<text x='42' y='103' fill='#111111' class='sketch-svg-text' font-size='13'>
+										Client
+									</text>
+									<text x='32' y='121' fill='#111111' class='sketch-svg-text' font-size='11'>
+										?w=800&amp;avif
+									</text>
+									<path
+										d='M 121 104 L 172 104 M 164 98 L 173 104 L 165 110'
+										stroke='#111111'
+										stroke-width='1.6'
+									></path>
+									<!-- CloudFront Cache -->
+									<path
+										d='M 180 68 L 318 69 L 317 139 L 179 138 Z'
+										stroke='#111111'
+										stroke-width='1.6'
+									></path>
+									<text x='199' y='99' fill='#111111' class='sketch-svg-text' font-size='13'>
+										CloudFront CDN
+									</text>
+									<text x='204' y='120' fill='#111111' class='sketch-svg-text' font-size='11'>
+										HIT → instant!
+									</text>
+									<!-- Arrow MISS -> Lambda Sharp -->
+									<path
+										d='M 323 104 L 382 104 M 374 98 L 383 104 L 375 110'
+										stroke='#111111'
+										stroke-width='1.6'
+									></path>
+									<text x='332' y='94' fill='#111111' class='sketch-svg-text' font-size='10'>
+										miss
+									</text>
+									<!-- Lambda Sharp box -->
+									<path
+										d='M 384 66 L 524 67 L 523 141 L 383 140 Z'
+										stroke='#111111'
+										stroke-width='1.6'
+									></path>
+									<text x='398' y='98' fill='#111111' class='sketch-svg-text' font-size='13'>
+										Lambda + Sharp
+									</text>
+									<text x='395' y='120' fill='#111111' class='sketch-svg-text' font-size='11'>
+										WebP / AVIF (-50%)
+									</text>
+									<!-- Arrow -> Private S3 -->
+									<path
+										d='M 529 104 L 566 104 M 558 98 L 567 104 L 559 110'
+										stroke='#111111'
+										stroke-width='1.6'
+									></path>
+									<!-- Private S3 bucket -->
+									<path
+										d='M 572 72 L 656 71 L 655 138 L 571 139 Z'
+										stroke='#111111'
+										stroke-width='1.6'
+									></path>
+									<text x='584' y='103' fill='#111111' class='sketch-svg-text' font-size='13'>
+										Private S3
+									</text>
+									<text x='588' y='122' fill='#111111' class='sketch-svg-text' font-size='11'>
+										origin
+									</text>
+								</svg>
+							</div>
+						</div>
+					</li>
+
+					<!-- Project 2: Truth Be Told -->
+					<li>
+						<div class='flex flex-wrap items-baseline justify-between gap-2'>
+							<h3 class='sketch-hand text-base font-bold sm:text-lg'>Truth Be Told</h3>
+							<div class='sketch-hand flex items-center gap-3 text-xs font-bold underline'>
+								<span>[Live App ↗]</span>
+								<span>[Eval Repo ↗]</span>
+							</div>
+						</div>
+						<p class='sketch-hand mt-1 text-xs'>
+							Go (chi, GORM) · Next.js · PostgreSQL · Terraform · Cloud Run · Python
+						</p>
+						<ul class='mt-2.5 space-y-2 pl-4 text-sm'>
+							<li class='flex flex-wrap items-center gap-2'>
+								<span class='sketch-hand'>• 100-row LLM eval harness (89.9% acc · 0.835 F1)</span>
+								<svg
+									width='115'
+									height='10'
+									viewBox='0 0 115 10'
+									fill='none'
+									shape-rendering='crispEdges'
+								>
+									<path
+										d='M 1 6 C 10 2, 20 9, 31 5 C 42 2, 54 9, 66 5 C 78 2, 91 9, 113 5'
+										stroke='#111111'
+										stroke-width='1.5'
+									></path>
+								</svg>
+							</li>
+							<li class='flex flex-wrap items-center gap-2'>
+								<span class='sketch-hand'>• Go API, Canvas share-cards, multi-cloud Terraform</span>
+								<svg
+									width='105'
+									height='10'
+									viewBox='0 0 105 10'
+									fill='none'
+									shape-rendering='crispEdges'
+								>
+									<path
+										d='M 1 5 C 10 8, 20 2, 31 6 C 42 9, 54 2, 66 6 C 78 9, 90 3, 103 5'
+										stroke='#111111'
+										stroke-width='1.5'
+									></path>
+								</svg>
+							</li>
+						</ul>
+					</li>
+				</ol>
+			</section>
+
+			<!-- CASE STUDIES (1-to-1 Sketch Cards matching StoryPostList) -->
+			<section aria-label='Case studies wireframe' class='sketch-divider-t mt-12 pt-10'>
+				<h2 class='sketch-hand text-2xl font-bold tracking-tight text-black'>CASE STUDIES</h2>
+
+				<div class='mt-6 space-y-10'>
+					{sketchGroups.map((group) => (
+						<div>
+							<p class='sketch-hand text-xs font-bold uppercase tracking-[0.18em]'>{group.label}</p>
+							<ol class='mt-4 space-y-6'>
+								{group.posts.map((post) => {
+									const isVideo = Boolean(post.data.demoVideo || post.data.demoEmbed)
+									return (
+										<li class='sketch-divider-b pb-6 last:border-b-0'>
+											<article class='flex flex-col gap-4 md:flex-row md:items-start md:gap-5'>
+												{/* 220x130 wobbly MS-Paint thumbnail box */}
+												<div class='md:basis-[220px] md:shrink-0'>
+													<svg
+														viewBox='0 0 220 130'
+														fill='none'
+														shape-rendering='crispEdges'
+														class='h-[130px] w-full'
+														aria-hidden='true'
+													>
+														<path
+															d='M 4 5 C 60 3, 160 4, 215 6 C 217 42, 216 92, 214 125 C 155 127, 60 126, 5 124 C 3 88, 3 40, 4 5'
+															stroke='#111111'
+															stroke-width='1.6'
+														></path>
+														{isVideo ? (
+															<>
+																{/* Wobbly video play button doodle */}
+																<path
+																	d='M 108 40 C 92 41, 84 54, 85 67 C 86 81, 98 91, 112 90 C 126 89, 136 77, 135 64 C 134 50, 122 39, 108 40'
+																	stroke='#111111'
+																	stroke-width='1.6'
+																></path>
+																<path
+																	d='M 104 54 L 122 65 L 104 76 Z'
+																	stroke='#111111'
+																	stroke-width='1.6'
+																></path>
+															</>
+														) : (
+															<>
+																{/* Classic MS-Paint sun & mountain picture doodle */}
+																<path
+																	d='M 52 28 C 44 29, 43 42, 52 43 C 61 43, 62 28, 52 28'
+																	stroke='#111111'
+																	stroke-width='1.5'
+																></path>
+																<path
+																	d='M 14 114 L 72 56 L 116 98 L 154 62 L 204 114'
+																	stroke='#111111'
+																	stroke-width='1.6'
+																></path>
+															</>
+														)}
+													</svg>
+												</div>
+
+												{/* Right side: date squiggle, scrawled title hint, 2 description squiggles, [Read] */}
+												<div class='min-w-0 md:flex-1'>
+													<svg
+														width='110'
+														height='9'
+														viewBox='0 0 110 9'
+														fill='none'
+														shape-rendering='crispEdges'
+														aria-hidden='true'
+													>
+														<path
+															d='M 1 5 C 10 2, 19 8, 29 5 C 39 2, 49 8, 60 5 C 71 2, 82 8, 93 5 C 100 3, 105 6, 109 4'
+															stroke='#111111'
+															stroke-width='1.3'
+														></path>
+													</svg>
+
+													<h3 class='sketch-hand mt-1 text-lg font-bold leading-snug md:text-xl'>
+														{post.data.title}
+													</h3>
+
+													<div class='mt-2.5 space-y-2' aria-hidden='true'>
+														<svg
+															width='340'
+															height='10'
+															viewBox='0 0 340 10'
+															fill='none'
+															shape-rendering='crispEdges'
+															class='max-w-full'
+														>
+															<path
+																d='M 1 6 C 14 2, 27 9, 41 5 C 55 2, 69 9, 84 5 C 99 2, 114 9, 129 5 C 144 2, 160 9, 176 5 C 192 2, 208 9, 224 5 C 240 2, 256 9, 273 5 C 290 2, 310 8, 338 5'
+																stroke='#111111'
+																stroke-width='1.4'
+															></path>
+														</svg>
+														<svg
+															width='250'
+															height='10'
+															viewBox='0 0 250 10'
+															fill='none'
+															shape-rendering='crispEdges'
+															class='max-w-full'
+														>
+															<path
+																d='M 1 5 C 14 9, 27 2, 41 6 C 55 9, 69 2, 84 6 C 99 9, 114 2, 130 6 C 146 9, 162 2, 179 6 C 196 9, 218 3, 248 5'
+																stroke='#111111'
+																stroke-width='1.4'
+															></path>
+														</svg>
+													</div>
+
+													<span class='sketch-hand mt-2.5 inline-block text-sm font-bold underline'>
+														[Read]
+													</span>
+												</div>
+											</article>
+										</li>
+									)
+								})}
+							</ol>
+						</div>
+					))}
+				</div>
+			</section>
+		</section>
+
+		<!-- Sketchy Footer matching Footer.astro -->
+		<footer class='sketch-divider-t flex w-full flex-col gap-4 px-8 py-6 md:flex-row md:items-center md:justify-between md:px-16'>
+			<div class='sketch-hand flex flex-wrap items-center gap-x-4 gap-y-2 text-sm'>
+				<span>rahman.aryan07@gmail.com</span>
+				<span class='underline underline-offset-4'>Blog</span>
+				<span class='underline underline-offset-4'>GitHub</span>
+				<span class='underline underline-offset-4'>LinkedIn</span>
+				<span class='underline underline-offset-4'>X</span>
+			</div>
+		</footer>
+	</div>
+</div>
+
+<style>
+	.sketch-hand,
+	.sketch-svg-text {
+		font-family: 'Comic Sans MS', 'Chalkboard SE', 'Bradley Hand', cursive, sans-serif;
+	}
+
+	.sketch-box-y {
+		border-top: 2px dashed #111111;
+		border-bottom: 2px dashed #111111;
+	}
+
+	.sketch-divider-b {
+		border-bottom: 1.5px dashed #222222;
+	}
+
+	.sketch-divider-t {
+		border-top: 2px dashed #111111;
+	}
+
+	.sketch-card {
+		border: 2px solid #111111;
+		border-radius: 6px 10px 7px 9px / 8px 6px 10px 7px;
+		background: #ffffff;
+	}
+</style>
