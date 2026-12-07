@@ -20,10 +20,9 @@ const TAU_RELAX_OUT_MS = 110
 
 /**
  * Personal baseline: a couple of settling frames, then a short burst from whatever
- * face is in view. They do not have to stare at the screen. Saved in localStorage
- * and reused on later visits. It does not chase later frames.
+ * face is in view. Learned again on every visit and every reset. It does not
+ * chase later frames.
  */
-const CALIBRATION_STORAGE_KEY = 'squint-baseline-v1'
 const CALIBRATION_WARMUP = 2
 const CALIBRATION_FRAMES = 8
 
@@ -278,51 +277,6 @@ function buildCalibration(samples: Features[]): Calibration {
 	}
 }
 
-function isStat(value: unknown): value is Stat {
-	if (!value || typeof value !== 'object') return false
-	const stat = value as Stat
-	return Number.isFinite(stat.mean) && Number.isFinite(stat.spread)
-}
-
-function isCalibration(value: unknown): value is Calibration {
-	if (!value || typeof value !== 'object') return false
-	const cal = value as Calibration
-	return (
-		isStat(cal.cheek) &&
-		isStat(cal.lift) &&
-		isStat(cal.eyes) &&
-		isStat(cal.eyeSquint) &&
-		isStat(cal.near)
-	)
-}
-
-function loadStoredCalibration(): Calibration | null {
-	try {
-		const raw = localStorage.getItem(CALIBRATION_STORAGE_KEY)
-		if (!raw) return null
-		const parsed: unknown = JSON.parse(raw)
-		return isCalibration(parsed) ? parsed : null
-	} catch {
-		return null
-	}
-}
-
-function saveStoredCalibration(cal: Calibration) {
-	try {
-		localStorage.setItem(CALIBRATION_STORAGE_KEY, JSON.stringify(cal))
-	} catch {
-		// Private mode and full storage can reject the write. The visit still works.
-	}
-}
-
-function clearStoredCalibration() {
-	try {
-		localStorage.removeItem(CALIBRATION_STORAGE_KEY)
-	} catch {
-		// Ignore storage failures.
-	}
-}
-
 /** 1.0 means "a bit" of this movement. Extra effort tops out instead of running away. */
 function slight(delta: number, spread: number, minDelta: number): number {
 	return clamp(delta / Math.max(CUE_SPREAD_MULTIPLIER * spread, minDelta), 0, 1.35)
@@ -399,8 +353,7 @@ function mountSquintExperiment(root: HTMLElement): SquintController {
 	let lastHudMessage = ''
 	let lastHudDot: HudDotState | '' = ''
 
-	// Reuse the last baseline for this browser. Reset clears it and learns again.
-	let calibration: Calibration | null = loadStoredCalibration()
+	let calibration: Calibration | null = null
 	let calibrationSamples: Features[] = []
 	let calibrationWarmup = CALIBRATION_WARMUP
 	let holdStart = 0
@@ -600,7 +553,6 @@ function mountSquintExperiment(root: HTMLElement): SquintController {
 			})
 			if (calibrationSamples.length >= CALIBRATION_FRAMES) {
 				calibration = buildCalibration(calibrationSamples)
-				saveStoredCalibration(calibration)
 				smoothFeatures = { ...features }
 				calibrationSamples = []
 				if (meterEl) meterEl.style.width = '0%'
@@ -818,8 +770,6 @@ function mountSquintExperiment(root: HTMLElement): SquintController {
 		if (lockReason === null || isAnimatingGlasses || disposed) return
 		lockReason = null
 		targetClarity = 0
-		// Forget the saved baseline and learn the face in frame again.
-		clearStoredCalibration()
 		calibration = null
 		calibrationSamples = []
 		calibrationWarmup = CALIBRATION_WARMUP

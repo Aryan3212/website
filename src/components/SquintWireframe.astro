@@ -22,7 +22,7 @@ for (const post of sortedPosts) {
 	if (!groupedByMonth.has(key)) {
 		groupedByMonth.set(key, {
 			key,
-			label: date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+			label: date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toLowerCase(),
 			posts: []
 		})
 	}
@@ -37,13 +37,13 @@ const sketchGroups = Array.from(groupedByMonth.values())
 		<header class='relative flex h-12 items-center justify-between gap-4'>
 			<div class='flex items-center gap-4'>
 				<a href='/' class='sketch-hand text-sm font-bold tracking-[0.14em] underline decoration-2'>
-					[HOME]
+					[home]
 				</a>
 				<a
 					href='/blog'
 					class='sketch-hand text-sm font-bold tracking-[0.14em] underline decoration-2'
 				>
-					[BLOG]
+					[my blog]
 				</a>
 			</div>
 
@@ -53,7 +53,7 @@ const sketchGroups = Array.from(groupedByMonth.values())
 						href='/tags'
 						class='sketch-hand text-sm font-bold tracking-[0.12em] underline decoration-2'
 					>
-						[TAGS]
+						[tags]
 					</a>
 					<!-- Sketchy search magnifier doodle -->
 					<svg
@@ -88,7 +88,7 @@ const sketchGroups = Array.from(groupedByMonth.values())
 								stroke-width='1.5'
 							></path>
 						</svg>
-						<span>@gmail.com</span>
+						<span>my email</span>
 					</span>
 					<span>·</span>
 					<a
@@ -97,7 +97,7 @@ const sketchGroups = Array.from(groupedByMonth.values())
 						rel='noopener noreferrer'
 						class='underline underline-offset-4'
 					>
-						GitHub
+						github
 					</a>
 					<a
 						href='https://www.linkedin.com/in/aryanrahman3212/'
@@ -105,7 +105,7 @@ const sketchGroups = Array.from(groupedByMonth.values())
 						rel='noopener noreferrer'
 						class='underline underline-offset-4'
 					>
-						LinkedIn
+						linkedin
 					</a>
 					<a
 						href='https://x.com/aryantwitting'
@@ -172,31 +172,29 @@ const sketchGroups = Array.from(groupedByMonth.values())
 				</svg>
 
 				<div class='min-w-0'>
-					<h1 class='sketch-hand text-3xl font-bold tracking-tight text-black'>ARYAN RAHMAN</h1>
-					<p
-						class='mt-1 text-sm leading-6 text-black'
-						style='font-family: Arial, Helvetica, sans-serif;'
-					>
-						hello my name is aryan — software engineer (backend, infra &amp; speech data · prev.
-						<span class='sketch-hand font-bold'>Optimizely</span>,
-						<span class='sketch-hand font-bold'>GoZayaan</span>)
+					<h1 class='sketch-hand text-3xl font-bold tracking-tight text-black'>hi im aryan</h1>
+					<p class='sketch-hand mt-1 text-sm leading-6 text-black'>
+						im write code. the back of the website and the clouds. before i work at
+						<span class='font-bold'>optimizely</span>
+						and
+						<span class='font-bold'>gozayaan</span>
 					</p>
 				</div>
 			</div>
 
 			<!-- Quick Links Row -->
 			<div class='sketch-hand mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-bold'>
-				<span class='underline underline-offset-4'>[Resume ↗]</span>
-				<span class='underline underline-offset-4'>[Experience]</span>
-				<span class='underline underline-offset-4'>[Projects]</span>
-				<span class='underline underline-offset-4'>[Case Studies]</span>
+				<span class='underline underline-offset-4'>[my resume]</span>
+				<span class='underline underline-offset-4'>[jobs]</span>
+				<span class='underline underline-offset-4'>[stuff i make]</span>
+				<span class='underline underline-offset-4'>[long stories]</span>
 			</div>
 
 			<!-- 2x2 Technical Skills Grid with wobbly top & bottom dividers -->
 			<div class='sketch-box-y mt-5 grid gap-x-8 gap-y-2.5 py-4 text-xs leading-5 sm:grid-cols-2'>
 				<div class='flex flex-wrap items-center gap-1.5'>
-					<span class='sketch-hand font-bold uppercase tracking-wider'>LANGUAGES:</span>
-					<span class='sketch-hand'>Python, TS, Go</span>
+					<span class='sketch-hand font-bold tracking-wider'>words i type:</span>
+					<span class='sketch-hand'>python, ts, go</span>
 					<svg width='74' height='10' viewBox='0 0 74 10' fill='none' shape-rendering='crispEdges'>
 						<path
 							d='M 1 6 C 8 2, 16 9, 24 5 C 32 2, 40 9, 49 5 C 57 2, 65 8, 73 5'
@@ -206,8 +204,8 @@ const sketchGroups = Array.from(groupedByMonth.values())
 					</svg>
 				</div>
 				<div class='flex flex-wrap items-center gap-1.5'>
-					<span class='sketch-hand font-bold uppercase tracking-wider'>CLOUD &amp; INFRA:</span>
-					<span class='sketch-hand'>AWS CloudFront, λ@Edge, K8s</span>
+					<span class='sketch-hand font-bold tracking-wider'>the clouds:</span>
+					<span class='sketch-hand'>aws, lambda, k8s</span>
 					<svg width='68' height='10' viewBox='0 0 68 10' fill='none' shape-rendering='crispEdges'>
 						<path
 							d='M 1 5 C 8 9, 16 2, 24 6 C 32 9, 41 2, 49 6 C 56 8, 62 3, 67 6'
@@ -217,8 +215,8 @@ const sketchGroups = Array.from(groupedByMonth.values())
 					</svg>
 				</div>
 				<div class='flex flex-wrap items-center gap-1.5'>
-					<span class='sketch-hand font-bold uppercase tracking-wider'>BACKEND &amp; DATA:</span>
-					<span class='sketch-hand'>Postgres, Redis, PyTorch</span>
+					<span class='sketch-hand font-bold tracking-wider'>the data boxes:</span>
+					<span class='sketch-hand'>postgres, redis, pytorch</span>
 					<svg width='76' height='10' viewBox='0 0 76 10' fill='none' shape-rendering='crispEdges'>
 						<path
 							d='M 1 6 C 9 2, 17 9, 25 5 C 33 2, 41 9, 50 5 C 58 2, 66 8, 75 5'
@@ -228,10 +226,8 @@ const sketchGroups = Array.from(groupedByMonth.values())
 					</svg>
 				</div>
 				<div class='flex flex-wrap items-center gap-1.5'>
-					<span class='sketch-hand font-bold uppercase tracking-wider'>
-						FRONTEND &amp; TESTING:
-					</span>
-					<span class='sketch-hand'>React, Next, Vue</span>
+					<span class='sketch-hand font-bold tracking-wider'>website parts:</span>
+					<span class='sketch-hand'>react, next, vue</span>
 					<svg width='72' height='10' viewBox='0 0 72 10' fill='none' shape-rendering='crispEdges'>
 						<path
 							d='M 1 5 C 8 8, 16 2, 25 6 C 33 9, 42 2, 50 6 C 58 8, 65 3, 71 5'
@@ -244,20 +240,20 @@ const sketchGroups = Array.from(groupedByMonth.values())
 
 			<!-- WORK EXPERIENCE (5 Roles + 2 Hand-Drawn Proof Cards matching index.astro) -->
 			<section aria-label='Work experience wireframe' class='mt-10'>
-				<h2 class='sketch-hand text-2xl font-bold tracking-tight text-black'>WORK EXPERIENCE</h2>
+				<h2 class='sketch-hand text-2xl font-bold tracking-tight text-black'>jobs i did</h2>
 
 				<ol class='mt-5 space-y-8'>
 					<!-- 1. Research & Systems Engineer · BRAC University -->
 					<li class='sketch-divider-b pb-8'>
 						<div class='flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4'>
 							<h3 class='sketch-hand text-base font-bold sm:text-lg'>
-								Research &amp; Systems Eng · BRAC Univ
+								i do research · brac univ
 							</h3>
-							<p class='sketch-hand shrink-0 text-xs'>Sep 2025 – Sep 2026</p>
+							<p class='sketch-hand shrink-0 text-xs'>sep 2025 – sep 2026</p>
 						</div>
 						<ul class='mt-3 space-y-2.5 pl-4 text-sm'>
 							<li class='flex flex-wrap items-center gap-2'>
-								<span class='sketch-hand'>• PyTorch audio pipeline (2000 hrs)</span>
+								<span class='sketch-hand'>• i teach the computer 2000 hours of sounds</span>
 								<svg
 									width='165'
 									height='10'
@@ -274,7 +270,7 @@ const sketchGroups = Array.from(groupedByMonth.values())
 								</svg>
 							</li>
 							<li class='flex flex-wrap items-center gap-2'>
-								<span class='sketch-hand'>• eval harnesses (ASR, speaker, emotion)</span>
+								<span class='sketch-hand'>• i check if it hear words and feelings</span>
 								<svg
 									width='132'
 									height='10'
@@ -297,12 +293,12 @@ const sketchGroups = Array.from(groupedByMonth.values())
 					<li class='sketch-divider-b pb-8'>
 						<div class='flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4'>
 							<h3 class='sketch-hand text-base font-bold sm:text-lg'>
-								Software Engineer · Optimizely
+								i write code · optimizely
 							</h3>
-							<p class='sketch-hand shrink-0 text-xs'>May 2024 – Aug 2025</p>
+							<p class='sketch-hand shrink-0 text-xs'>may 2024 – aug 2025</p>
 						</div>
 						<div class='mt-1.5 flex items-center gap-2'>
-							<span class='sketch-hand text-xs'>Enterprise SaaS (Fortune 500)</span>
+							<span class='sketch-hand text-xs'>a big company (fortune 500)</span>
 							<svg
 								width='120'
 								height='9'
@@ -319,7 +315,7 @@ const sketchGroups = Array.from(groupedByMonth.values())
 						</div>
 						<ul class='mt-3 space-y-2.5 pl-4 text-sm'>
 							<li class='flex flex-wrap items-center gap-2'>
-								<span class='sketch-hand'>• CloudFront, Lambda@Edge, DynamoDB (~1M req/day)</span>
+								<span class='sketch-hand'>• the website answer like 1 million times a day</span>
 								<svg
 									width='140'
 									height='10'
@@ -335,7 +331,7 @@ const sketchGroups = Array.from(groupedByMonth.values())
 								</svg>
 							</li>
 							<li class='flex flex-wrap items-center gap-2'>
-								<span class='sketch-hand'>• SLA incidents (K8s, OpenSearch, CloudWatch)</span>
+								<span class='sketch-hand'>• when it break i fix the computers</span>
 								<svg
 									width='115'
 									height='10'
@@ -351,7 +347,7 @@ const sketchGroups = Array.from(groupedByMonth.values())
 								</svg>
 							</li>
 							<li class='flex flex-wrap items-center gap-2'>
-								<span class='sketch-hand'>• automated tests across 3 services (&gt;80%)</span>
+								<span class='sketch-hand'>• i write tests so 3 things dont break (&gt;80%)</span>
 								<svg
 									width='125'
 									height='10'
@@ -367,7 +363,7 @@ const sketchGroups = Array.from(groupedByMonth.values())
 								</svg>
 							</li>
 							<li class='flex flex-wrap items-center gap-2'>
-								<span class='sketch-hand'>• passcode asset viewer &amp; analytics</span>
+								<span class='sketch-hand'>• a secret code page for the pictures</span>
 								<svg
 									width='105'
 									height='10'
@@ -387,10 +383,10 @@ const sketchGroups = Array.from(groupedByMonth.values())
 						<!-- Hand-drawn Proof Card mirroring custom-url.png -->
 						<div class='sketch-card mt-4 p-3.5'>
 							<div class='sketch-hand flex flex-wrap items-baseline justify-between gap-2 text-xs'>
-								<p class='font-bold uppercase tracking-wider'>
-									CUSTOM URL ARCHITECTURE (~1M REQ/DAY)
+								<p class='font-bold'>
+									how the website know which house (~1 million a day)
 								</p>
-								<span class='font-bold underline'>[Read Case Study →]</span>
+								<span class='font-bold underline'>[read the story]</span>
 							</div>
 							<div class='mt-3'>
 								<svg
@@ -412,11 +408,11 @@ const sketchGroups = Array.from(groupedByMonth.values())
 										stroke='#111111'
 										stroke-width='1.6'
 									></path>
-									<text x='42' y='105' fill='#111111' class='sketch-svg-text' font-size='13'>
-										Browser
+									<text x='48' y='105' fill='#111111' class='sketch-svg-text' font-size='13'>
+										you
 									</text>
-									<text x='36' y='124' fill='#111111' class='sketch-svg-text' font-size='11'>
-										brand.com/*
+									<text x='32' y='124' fill='#111111' class='sketch-svg-text' font-size='11'>
+										the website
 									</text>
 									<!-- Arrow 1 -->
 									<path
@@ -430,11 +426,11 @@ const sketchGroups = Array.from(groupedByMonth.values())
 										stroke='#111111'
 										stroke-width='1.6'
 									></path>
-									<text x='204' y='104' fill='#111111' class='sketch-svg-text' font-size='13'>
-										CloudFront
+									<text x='208' y='104' fill='#111111' class='sketch-svg-text' font-size='13'>
+										fast cloud
 									</text>
-									<text x='218' y='122' fill='#111111' class='sketch-svg-text' font-size='11'>
-										Edge CDN
+									<text x='214' y='122' fill='#111111' class='sketch-svg-text' font-size='11'>
+										it remember
 									</text>
 									<!-- Arrow 2 -->
 									<path
@@ -448,11 +444,11 @@ const sketchGroups = Array.from(groupedByMonth.values())
 										stroke='#111111'
 										stroke-width='1.6'
 									></path>
-									<text x='392' y='103' fill='#111111' class='sketch-svg-text' font-size='14'>
-										λ Lambda@Edge
+									<text x='388' y='103' fill='#111111' class='sketch-svg-text' font-size='13'>
+										little program
 									</text>
-									<text x='396' y='124' fill='#111111' class='sketch-svg-text' font-size='11'>
-										tenant routing
+									<text x='400' y='124' fill='#111111' class='sketch-svg-text' font-size='11'>
+										who get what
 									</text>
 									<!-- Split arrows to DynamoDB & S3 -->
 									<path
@@ -466,8 +462,8 @@ const sketchGroups = Array.from(groupedByMonth.values())
 										stroke='#111111'
 										stroke-width='1.6'
 									></path>
-									<text x='569' y='72' fill='#111111' class='sketch-svg-text' font-size='12'>
-										DynamoDB
+									<text x='572' y='72' fill='#111111' class='sketch-svg-text' font-size='12'>
+										notebook
 									</text>
 									<!-- [S3 Assets] box -->
 									<path
@@ -475,8 +471,8 @@ const sketchGroups = Array.from(groupedByMonth.values())
 										stroke='#111111'
 										stroke-width='1.6'
 									></path>
-									<text x='571' y='158' fill='#111111' class='sketch-svg-text' font-size='13'>
-										S3 Assets
+									<text x='568' y='158' fill='#111111' class='sketch-svg-text' font-size='13'>
+										pictures
 									</text>
 								</svg>
 							</div>
@@ -487,12 +483,12 @@ const sketchGroups = Array.from(groupedByMonth.values())
 					<li class='sketch-divider-b pb-8'>
 						<div class='flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4'>
 							<h3 class='sketch-hand text-base font-bold sm:text-lg'>
-								Software Engineer · GoZayaan
+								i write code · gozayaan
 							</h3>
-							<p class='sketch-hand shrink-0 text-xs'>Dec 2022 – Mar 2024</p>
+							<p class='sketch-hand shrink-0 text-xs'>dec 2022 – mar 2024</p>
 						</div>
 						<div class='mt-1.5 flex items-center gap-2'>
-							<span class='sketch-hand text-xs'>Leading OTA (BD · SG · PK · LK)</span>
+							<span class='sketch-hand text-xs'>a big travel website (bd · sg · pk · lk)</span>
 							<svg
 								width='112'
 								height='9'
@@ -509,7 +505,7 @@ const sketchGroups = Array.from(groupedByMonth.values())
 						</div>
 						<ul class='mt-3 space-y-2.5 pl-4 text-sm'>
 							<li class='flex flex-wrap items-center gap-2'>
-								<span class='sketch-hand'>• drag-and-drop SEO builder (33k → 116k/mo, 3.5x)</span>
+								<span class='sketch-hand'>• i make a drag box and visitors go 33k to 116k</span>
 								<svg
 									width='140'
 									height='10'
@@ -525,7 +521,7 @@ const sketchGroups = Array.from(groupedByMonth.values())
 								</svg>
 							</li>
 							<li class='flex flex-wrap items-center gap-2'>
-								<span class='sketch-hand'>• migrated 500k-line Vue 2 → Nuxt 2</span>
+								<span class='sketch-hand'>• i move a huge website (500k lines!!)</span>
 								<svg
 									width='110'
 									height='10'
@@ -541,7 +537,7 @@ const sketchGroups = Array.from(groupedByMonth.values())
 								</svg>
 							</li>
 							<li class='flex flex-wrap items-center gap-2'>
-								<span class='sketch-hand'>• OpenStreetMap hotel search, KYC, Gift Cards</span>
+								<span class='sketch-hand'>• hotel search and gift cards</span>
 								<svg
 									width='105'
 									height='10'
@@ -557,7 +553,7 @@ const sketchGroups = Array.from(groupedByMonth.values())
 								</svg>
 							</li>
 							<li class='flex flex-wrap items-center gap-2'>
-								<span class='sketch-hand'>• mentored trainee engineer</span>
+								<span class='sketch-hand'>• i teach the new person</span>
 								<svg
 									width='120'
 									height='10'
@@ -577,10 +573,10 @@ const sketchGroups = Array.from(groupedByMonth.values())
 						<!-- 2-Column Hand-Drawn Proof Card mirroring GoZayaan SEO chart & live page screenshot -->
 						<div class='sketch-card mt-4 p-3.5'>
 							<div class='sketch-hand flex flex-wrap items-baseline justify-between gap-2 text-xs'>
-								<p class='font-bold uppercase tracking-wider'>
-									SEO WEBPAGE BUILDER — 33K → 116K/MONTH
+								<p class='font-bold'>
+									the page builder — 33k then 116k a month
 								</p>
-								<span class='font-bold underline'>[Read Case Study →]</span>
+								<span class='font-bold underline'>[read the story]</span>
 							</div>
 							<div class='mt-3 grid gap-3 sm:grid-cols-2'>
 								<!-- Left: Sketchy Search Console upward graph -->
@@ -610,11 +606,11 @@ const sketchGroups = Array.from(groupedByMonth.values())
 											33k
 										</text>
 										<text x='214' y='44' fill='#111111' class='sketch-svg-text' font-size='13'>
-											116k/mo!
+											116k!!
 										</text>
 									</svg>
 									<figcaption class='sketch-hand mt-1.5 text-xs'>
-										Search Console growth after launch
+										the line go up after i make it
 									</figcaption>
 								</figure>
 
@@ -660,7 +656,7 @@ const sketchGroups = Array.from(groupedByMonth.values())
 										></path>
 									</svg>
 									<figcaption class='sketch-hand mt-1.5 text-xs font-bold underline'>
-										[Open Live Page ↗]
+										[open the real page]
 									</figcaption>
 								</figure>
 							</div>
@@ -671,13 +667,13 @@ const sketchGroups = Array.from(groupedByMonth.values())
 					<li class='sketch-divider-b pb-8'>
 						<div class='flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4'>
 							<h3 class='sketch-hand text-base font-bold sm:text-lg'>
-								Software Engineer · Shotero
+								i write code · shotero
 							</h3>
-							<p class='sketch-hand shrink-0 text-xs'>Feb 2022 – Aug 2022</p>
+							<p class='sketch-hand shrink-0 text-xs'>feb 2022 – aug 2022</p>
 						</div>
 						<ul class='mt-3 space-y-2 pl-4 text-sm'>
 							<li class='flex flex-wrap items-center gap-2'>
-								<span class='sketch-hand'>• shareable Lean Canvas tool ↗</span>
+								<span class='sketch-hand'>• a worksheet you can share</span>
 								<svg
 									width='130'
 									height='10'
@@ -699,13 +695,13 @@ const sketchGroups = Array.from(groupedByMonth.values())
 					<li>
 						<div class='flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4'>
 							<h3 class='sketch-hand text-base font-bold sm:text-lg'>
-								Web Dev Intern · YY Ventures
+								i am the intern · yy ventures
 							</h3>
-							<p class='sketch-hand shrink-0 text-xs'>Sep 2021 – Nov 2021</p>
+							<p class='sketch-hand shrink-0 text-xs'>sep 2021 – nov 2021</p>
 						</div>
 						<ul class='mt-3 space-y-2 pl-4 text-sm'>
 							<li class='flex flex-wrap items-center gap-2'>
-								<span class='sketch-hand'>• 4 client web apps · GitHub Actions CI/CD</span>
+								<span class='sketch-hand'>• i make 4 websites for people</span>
 								<svg
 									width='140'
 									height='10'
@@ -727,24 +723,24 @@ const sketchGroups = Array.from(groupedByMonth.values())
 
 			<!-- SELECTED PROJECTS (2 Projects + AWS Architecture Sketch Card) -->
 			<section aria-label='Selected projects wireframe' class='sketch-divider-t mt-12 pt-10'>
-				<h2 class='sketch-hand text-2xl font-bold tracking-tight text-black'>SELECTED PROJECTS</h2>
+				<h2 class='sketch-hand text-2xl font-bold tracking-tight text-black'>stuff i make</h2>
 
 				<ol class='mt-5 space-y-7'>
 					<!-- Project 1: Image Optimization Pipeline for AWS -->
 					<li class='sketch-divider-b pb-7'>
 						<div class='flex flex-wrap items-baseline justify-between gap-2'>
 							<h3 class='sketch-hand text-base font-bold sm:text-lg'>
-								Image Optimization Pipeline for AWS
+								i make pictures smaller for aws
 							</h3>
-							<span class='sketch-hand text-xs font-bold underline'>[GitHub ↗]</span>
+							<span class='sketch-hand text-xs font-bold underline'>[my code]</span>
 						</div>
 						<p class='sketch-hand mt-1 text-xs'>
-							Terraform · AWS CloudFront · Lambda · S3 · Node.js/Sharp
+							terraform, cloudfront, lambda, s3, sharp
 						</p>
 						<ul class='mt-2.5 space-y-2 pl-4 text-sm'>
 							<li class='flex flex-wrap items-center gap-2'>
 								<span class='sketch-hand'>
-									• open-source Terraform module (WebP/AVIF, -50% size)
+									• pictures get half as big (webp and avif)
 								</span>
 								<svg
 									width='120'
@@ -761,7 +757,7 @@ const sketchGroups = Array.from(groupedByMonth.values())
 								</svg>
 							</li>
 							<li class='flex flex-wrap items-center gap-2'>
-								<span class='sketch-hand'>• 80k req/mo on AWS Free Tier (10x Vercel)</span>
+								<span class='sketch-hand'>• 80k times a month and amazon dont charge (10x vercel)</span>
 								<svg
 									width='110'
 									height='10'
@@ -781,10 +777,10 @@ const sketchGroups = Array.from(groupedByMonth.values())
 						<!-- Hand-drawn AWS Pipeline Architecture Proof Card -->
 						<div class='sketch-card mt-4 p-3.5'>
 							<div class='sketch-hand flex flex-wrap items-baseline justify-between gap-2 text-xs'>
-								<p class='font-bold uppercase tracking-wider'>
-									ARCHITECTURE — CLOUDFRONT, LAMBDA FALLBACK &amp; PRIVATE S3
+								<p class='font-bold'>
+									the picture machine — cloud then shrink then secret box
 								</p>
-								<span class='font-bold underline'>[GitHub ↗]</span>
+								<span class='font-bold underline'>[my code]</span>
 							</div>
 							<div class='mt-3'>
 								<svg
@@ -805,11 +801,11 @@ const sketchGroups = Array.from(groupedByMonth.values())
 										stroke='#111111'
 										stroke-width='1.6'
 									></path>
-									<text x='42' y='103' fill='#111111' class='sketch-svg-text' font-size='13'>
-										Client
+									<text x='40' y='103' fill='#111111' class='sketch-svg-text' font-size='13'>
+										a person
 									</text>
-									<text x='32' y='121' fill='#111111' class='sketch-svg-text' font-size='11'>
-										?w=800&amp;avif
+									<text x='30' y='121' fill='#111111' class='sketch-svg-text' font-size='11'>
+										make it small
 									</text>
 									<path
 										d='M 121 104 L 172 104 M 164 98 L 173 104 L 165 110'
@@ -822,11 +818,11 @@ const sketchGroups = Array.from(groupedByMonth.values())
 										stroke='#111111'
 										stroke-width='1.6'
 									></path>
-									<text x='199' y='99' fill='#111111' class='sketch-svg-text' font-size='13'>
-										CloudFront CDN
+									<text x='210' y='99' fill='#111111' class='sketch-svg-text' font-size='13'>
+										fast cloud
 									</text>
-									<text x='204' y='120' fill='#111111' class='sketch-svg-text' font-size='11'>
-										HIT → instant!
+									<text x='196' y='120' fill='#111111' class='sketch-svg-text' font-size='11'>
+										we already have it
 									</text>
 									<!-- Arrow MISS -> Lambda Sharp -->
 									<path
@@ -835,7 +831,7 @@ const sketchGroups = Array.from(groupedByMonth.values())
 										stroke-width='1.6'
 									></path>
 									<text x='332' y='94' fill='#111111' class='sketch-svg-text' font-size='10'>
-										miss
+										oops
 									</text>
 									<!-- Lambda Sharp box -->
 									<path
@@ -843,11 +839,11 @@ const sketchGroups = Array.from(groupedByMonth.values())
 										stroke='#111111'
 										stroke-width='1.6'
 									></path>
-									<text x='398' y='98' fill='#111111' class='sketch-svg-text' font-size='13'>
-										Lambda + Sharp
+									<text x='412' y='98' fill='#111111' class='sketch-svg-text' font-size='13'>
+										the shrinker
 									</text>
-									<text x='395' y='120' fill='#111111' class='sketch-svg-text' font-size='11'>
-										WebP / AVIF (-50%)
+									<text x='408' y='120' fill='#111111' class='sketch-svg-text' font-size='11'>
+										half the size
 									</text>
 									<!-- Arrow -> Private S3 -->
 									<path
@@ -861,11 +857,11 @@ const sketchGroups = Array.from(groupedByMonth.values())
 										stroke='#111111'
 										stroke-width='1.6'
 									></path>
-									<text x='584' y='103' fill='#111111' class='sketch-svg-text' font-size='13'>
-										Private S3
+									<text x='586' y='103' fill='#111111' class='sketch-svg-text' font-size='13'>
+										secret box
 									</text>
-									<text x='588' y='122' fill='#111111' class='sketch-svg-text' font-size='11'>
-										origin
+									<text x='590' y='122' fill='#111111' class='sketch-svg-text' font-size='11'>
+										the real one
 									</text>
 								</svg>
 							</div>
@@ -875,18 +871,16 @@ const sketchGroups = Array.from(groupedByMonth.values())
 					<!-- Project 2: Truth Be Told -->
 					<li>
 						<div class='flex flex-wrap items-baseline justify-between gap-2'>
-							<h3 class='sketch-hand text-base font-bold sm:text-lg'>Truth Be Told</h3>
+							<h3 class='sketch-hand text-base font-bold sm:text-lg'>truth be told</h3>
 							<div class='sketch-hand flex items-center gap-3 text-xs font-bold underline'>
-								<span>[Live App ↗]</span>
-								<span>[Eval Repo ↗]</span>
+								<span>[the app]</span>
+								<span>[the test code]</span>
 							</div>
 						</div>
-						<p class='sketch-hand mt-1 text-xs'>
-							Go (chi, GORM) · Next.js · PostgreSQL · Terraform · Cloud Run · Python
-						</p>
+						<p class='sketch-hand mt-1 text-xs'>go, next, postgres, terraform, python</p>
 						<ul class='mt-2.5 space-y-2 pl-4 text-sm'>
 							<li class='flex flex-wrap items-center gap-2'>
-								<span class='sketch-hand'>• 100-row LLM eval harness (89.9% acc · 0.835 F1)</span>
+								<span class='sketch-hand'>• i ask the robot 100 questions and it get 89 right</span>
 								<svg
 									width='115'
 									height='10'
@@ -902,7 +896,7 @@ const sketchGroups = Array.from(groupedByMonth.values())
 								</svg>
 							</li>
 							<li class='flex flex-wrap items-center gap-2'>
-								<span class='sketch-hand'>• Go API, Canvas share-cards, multi-cloud Terraform</span>
+								<span class='sketch-hand'>• i make the api and the share cards</span>
 								<svg
 									width='105'
 									height='10'
@@ -924,12 +918,12 @@ const sketchGroups = Array.from(groupedByMonth.values())
 
 			<!-- CASE STUDIES (1-to-1 Sketch Cards matching StoryPostList) -->
 			<section aria-label='Case studies wireframe' class='sketch-divider-t mt-12 pt-10'>
-				<h2 class='sketch-hand text-2xl font-bold tracking-tight text-black'>CASE STUDIES</h2>
+				<h2 class='sketch-hand text-2xl font-bold tracking-tight text-black'>long stories</h2>
 
 				<div class='mt-6 space-y-10'>
 					{sketchGroups.map((group) => (
 						<div>
-							<p class='sketch-hand text-xs font-bold uppercase tracking-[0.18em]'>{group.label}</p>
+							<p class='sketch-hand text-xs font-bold'>{group.label}</p>
 							<ol class='mt-4 space-y-6'>
 								{group.posts.map((post) => {
 									const isVideo = Boolean(post.data.demoVideo || post.data.demoEmbed)
@@ -1035,7 +1029,7 @@ const sketchGroups = Array.from(groupedByMonth.values())
 													</div>
 
 													<span class='sketch-hand mt-2.5 inline-block text-sm font-bold underline'>
-														[Read]
+														[read it]
 													</span>
 												</div>
 											</article>
@@ -1053,10 +1047,10 @@ const sketchGroups = Array.from(groupedByMonth.values())
 		<footer class='sketch-divider-t flex w-full flex-col gap-4 px-8 py-6 md:flex-row md:items-center md:justify-between md:px-16'>
 			<div class='sketch-hand flex flex-wrap items-center gap-x-4 gap-y-2 text-sm'>
 				<span>rahman.aryan07@gmail.com</span>
-				<span class='underline underline-offset-4'>Blog</span>
-				<span class='underline underline-offset-4'>GitHub</span>
-				<span class='underline underline-offset-4'>LinkedIn</span>
-				<span class='underline underline-offset-4'>X</span>
+				<span class='underline underline-offset-4'>my blog</span>
+				<span class='underline underline-offset-4'>github</span>
+				<span class='underline underline-offset-4'>linkedin</span>
+				<span class='underline underline-offset-4'>x</span>
 			</div>
 		</footer>
 	</div>
