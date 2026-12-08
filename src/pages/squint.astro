@@ -704,13 +704,13 @@ const standaloneProjects: StandaloneProject[] = [
 			}
 
 			.squint-lofi-layer {
-				opacity: clamp(0, calc(1 - var(--clarity, 0) * 1.22), 1);
-				filter: blur(calc(var(--clarity, 0) * 2.5px));
+				opacity: clamp(0, calc(1 - var(--clarity, 0) * 1.18), 1);
+				filter: blur(calc(var(--clarity, 0) * 3.5px));
 			}
 
 			.squint-hifi-layer {
-				opacity: clamp(0, calc(var(--clarity, 0) * 1.15), 1);
-				filter: blur(calc((1 - var(--clarity, 0)) * 7px));
+				opacity: clamp(0, calc(var(--clarity, 0) * 1.12), 1);
+				filter: blur(calc((1 - var(--clarity, 0)) * (1 - var(--clarity, 0)) * 8px));
 			}
 
 			#squint-experiment-root[data-state='lofi'] .squint-hifi-layer {

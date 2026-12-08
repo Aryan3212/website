@@ -10,51 +10,88 @@ const MEDIAPIPE_WASM_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision
 const FACE_LANDMARKER_MODEL_URL =
 	'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'
 
-const MIN_INFER_INTERVAL_MS = 26
-const GLASSES_REVEAL_DELAY_MS = 5000
-const POV_RAMP_START_MS = 360
-const POV_ANIMATION_END_MS = 1180
-
-const TAU_FOCUS_IN_MS = 40
-const TAU_RELAX_OUT_MS = 110
-
 /**
- * Personal baseline: a couple of settling frames, then a short burst from whatever
- * face is in view. Learned again on every visit and every reset. It does not
- * chase later frames.
+ * Central configuration for the /squint experience.
+ * Append `?debug` to `/squint` to inspect live cue scores while tuning these values.
  */
-const CALIBRATION_WARMUP = 2
-const CALIBRATION_FRAMES = 8
+export const SQUINT_CONFIG = {
+	// --- Inference & Timing ---
+	/** Minimum interval between MediaPipe inference frames (ms). ~33ms ≈ 30fps. */
+	minInferIntervalMs: 26,
+	/** Delay before revealing the top-right "Wear glasses" fallback button (ms). */
+	glassesRevealDelayMs: 5000,
+	/** Delay into the POV glasses animation when clarity ramps to 1.0 (ms). */
+	povRampStartMs: 360,
+	/** Total duration of the POV glasses animation (ms). */
+	povAnimationEndMs: 1180,
 
-/**
- * A cue of 1.0 on a channel means "a bit" of that movement, measured from this
- * person's frozen baseline. The gesture is all three at once: eyes a little
- * smaller, head a little closer, cheekbones a little higher. One channel alone
- * cannot reach SQUINT_TRIGGER_SCORE.
- */
-const SQUINT_TRIGGER_SCORE = 0.96
-const SQUINT_PREVIEW_START = 0.52
-const SQUINT_HOLD_MS = 280
-const CUE_SPREAD_MULTIPLIER = 2
+	// --- Calibration ---
+	/** Initial settling frames skipped before sampling the neutral baseline. */
+	calibrationWarmupFrames: 1,
+	/** Clean (non-blink) frames sampled to build the personal baseline (~130ms at 30fps). */
+	calibrationSampleFrames: 4,
+	/**
+	 * Gentle neutral-pose drift adaptation (0 = frozen baseline forever).
+	 * Only adapts when score < baselineDriftMaxScore and not blinking, so posture
+	 * shifts re-center over a few seconds without chasing an active squint.
+	 */
+	baselineDriftAlpha: 0.015,
+	baselineDriftMaxScore: 0.14,
 
-/** Eye aperture shrink that counts as "a bit smaller" (fraction of their open eye). */
-const EYE_NARROW_FRACTION = 0.11
-/** MediaPipe eyeSquint rise that counts as "a bit smaller". */
-const EYE_SQUINT_MIN = 0.1
-/** Face-size growth that counts as leaning "a bit" closer. */
-const HEAD_CLOSER_FRACTION = 0.06
-/** Cheek-squint blendshape rise that counts as cheekbones "a bit" higher. */
-const CHEEK_MIN_DELTA = 0.08
-/** Cheekbone lift, as a fraction of face width, that counts as "a bit" higher. */
-const LIFT_MIN_DELTA = 0.007
+	// --- Slight-Squint Detection ---
+	/** Score where the Lo-Fi -> Hi-Fi optical crossfade begins. */
+	previewStartScore: 0.22,
+	/** Score that reaches full 1.0 Hi-Fi clarity. */
+	fullFocusScore: 0.82,
+	/** Multiplier on baseline MAD spread when normalizing per-channel deltas. */
+	cueSpreadMultiplier: 1.8,
 
-const EYE_WEIGHT = 0.34
-const HEAD_WEIGHT = 0.33
-const CHEEK_WEIGHT = 0.33
+	/** Eye aperture shrink fraction that counts as a slight squint (0.075 = 7.5% narrower). */
+	eyeNarrowFraction: 0.075,
+	/** MediaPipe eyeSquint blendshape rise that counts as a slight squint. */
+	eyeSquintMinDelta: 0.065,
+	/** Cheek-squint blendshape rise that counts as slight cheekbone engagement. */
+	cheekMinDelta: 0.05,
+	/** Geometric cheekbone lift (fraction of face width) for slight cheek engagement. */
+	liftMinDelta: 0.0045,
+	/** Face-size growth fraction for leaning slightly closer (optional bonus cue). */
+	headCloserFraction: 0.05,
 
-/** Full closure is a blink, not "eyes a bit smaller". */
-const BLINK_GATE = 0.55
-const BLINK_EAR_FRACTION = 0.5
+	/**
+	 * Channel weights.
+	 * Eyes are the primary driver; cheeks corroborate; leaning closer is an additive bonus.
+	 * Cheek and head cues are gated by `eyeGate` so smiling or leaning in with wide-open
+	 * eyes won't falsely focus the page.
+	 */
+	eyeWeight: 0.58,
+	cheekWeight: 0.32,
+	headBonusWeight: 0.22,
+	eyeGateStart: 0.12,
+	eyeGateFull: 0.45,
+
+	// --- Blink Rejection ---
+	/** MediaPipe eyeBlink average above which a frame is treated as a blink. */
+	blinkGate: 0.52,
+	/** Eye aperture fraction below which a frame is treated as a blink. */
+	blinkEarFraction: 0.5,
+
+	// --- Live Transition & Lock Behavior ---
+	/** Frame-rate-independent feature smoothing time constant (ms). Lower = snappier. */
+	featureSmoothTauMs: 45,
+	/** Optical clarity time constant when focusing IN (Lo-Fi -> Hi-Fi, ms). */
+	focusInTauMs: 65,
+	/** Optical clarity time constant when relaxing OUT (Hi-Fi -> Lo-Fi, ms). */
+	relaxOutTauMs: 260,
+	/** Brief hold before relaxing down from a peak squint (prevents micro-jitter, ms). */
+	releaseGraceMs: 180,
+	/**
+	 * When false (default), squinting is live & continuous: Hi-Fi stays sharp while
+	 * squinting and dissolves back to Lo-Fi when you relax. Set true to lock Hi-Fi
+	 * after holding a squint for `squintLockHoldMs`.
+	 */
+	lockOnSquint: false,
+	squintLockHoldMs: 280
+} as const
 
 const FOREHEAD_INDEX = 10
 const CHIN_INDEX = 152
@@ -105,6 +142,7 @@ type Calibration = {
 type SquintScore = {
 	score: number
 	eyeCue: number
+	eyeGate: number
 	headCue: number
 	cheekCue: number
 }
@@ -277,32 +315,60 @@ function buildCalibration(samples: Features[]): Calibration {
 	}
 }
 
-/** 1.0 means "a bit" of this movement. Extra effort tops out instead of running away. */
-function slight(delta: number, spread: number, minDelta: number): number {
-	return clamp(delta / Math.max(CUE_SPREAD_MULTIPLIER * spread, minDelta), 0, 1.35)
+function adaptNeutralBaseline(cal: Calibration, f: Features, alpha: number) {
+	if (alpha <= 0) return
+	cal.cheek.mean += (f.cheek - cal.cheek.mean) * alpha
+	cal.lift.mean += (f.lift - cal.lift.mean) * alpha
+	cal.eyes.mean += (f.eyes - cal.eyes.mean) * alpha
+	cal.eyeSquint.mean += (f.eyeSquint - cal.eyeSquint.mean) * alpha
+	cal.near.mean += (f.near - cal.near.mean) * alpha
+}
+
+/** 1.0 means a clear slight movement. Extra effort saturates cleanly. */
+function slight(delta: number, spread: number, minDelta: number, cap = 1.35): number {
+	return clamp(delta / Math.max(SQUINT_CONFIG.cueSpreadMultiplier * spread, minDelta), 0, cap)
 }
 
 function scoreSquint(f: Features, cal: Calibration): SquintScore {
 	const eyeFromLids = slight(
 		cal.eyes.mean - f.eyes,
 		cal.eyes.spread,
-		Math.max(cal.eyes.mean * EYE_NARROW_FRACTION, 0.012)
+		Math.max(cal.eyes.mean * SQUINT_CONFIG.eyeNarrowFraction, 0.009)
 	)
-	const eyeFromModel = slight(f.eyeSquint - cal.eyeSquint.mean, cal.eyeSquint.spread, EYE_SQUINT_MIN)
+	const eyeFromModel = slight(
+		f.eyeSquint - cal.eyeSquint.mean,
+		cal.eyeSquint.spread,
+		SQUINT_CONFIG.eyeSquintMinDelta
+	)
 	const eyeCue = Math.max(eyeFromLids, eyeFromModel)
 
 	const headCue = slight(
 		f.near - cal.near.mean,
 		cal.near.spread,
-		Math.max(cal.near.mean * HEAD_CLOSER_FRACTION, 0.004)
+		Math.max(cal.near.mean * SQUINT_CONFIG.headCloserFraction, 0.0035),
+		1.2
 	)
 
-	const cheekFromModel = slight(f.cheek - cal.cheek.mean, cal.cheek.spread, CHEEK_MIN_DELTA)
-	const cheekFromBones = slight(f.lift - cal.lift.mean, cal.lift.spread, LIFT_MIN_DELTA)
+	const cheekFromModel = slight(
+		f.cheek - cal.cheek.mean,
+		cal.cheek.spread,
+		SQUINT_CONFIG.cheekMinDelta
+	)
+	const cheekFromBones = slight(
+		f.lift - cal.lift.mean,
+		cal.lift.spread,
+		SQUINT_CONFIG.liftMinDelta
+	)
 	const cheekCue = Math.max(cheekFromModel, cheekFromBones)
 
-	const score = EYE_WEIGHT * eyeCue + HEAD_WEIGHT * headCue + CHEEK_WEIGHT * cheekCue
-	return { score, eyeCue, headCue, cheekCue }
+	// Gate cheek & head cues on slight eye narrowing so smiling or leaning in
+	// with wide-open eyes does not trigger false focus.
+	const eyeGate = smoothstep(SQUINT_CONFIG.eyeGateStart, SQUINT_CONFIG.eyeGateFull, eyeCue)
+	const score =
+		SQUINT_CONFIG.eyeWeight * eyeCue +
+		eyeGate * (SQUINT_CONFIG.cheekWeight * cheekCue + SQUINT_CONFIG.headBonusWeight * headCue)
+
+	return { score, eyeCue, eyeGate, headCue, cheekCue }
 }
 
 function mountSquintExperiment(root: HTMLElement): SquintController {
@@ -335,6 +401,7 @@ function mountSquintExperiment(root: HTMLElement): SquintController {
 
 	let mediaStream: MediaStream | null = null
 	let faceLandmarker: FaceLandmarker | null = null
+	let landmarkerPromise: Promise<FaceLandmarker> | null = null
 	let rafId: number | null = null
 	let revealTimer: number | null = null
 	let rampTimer: number | null = null
@@ -355,8 +422,10 @@ function mountSquintExperiment(root: HTMLElement): SquintController {
 
 	let calibration: Calibration | null = null
 	let calibrationSamples: Features[] = []
-	let calibrationWarmup = CALIBRATION_WARMUP
+	let calibrationWarmup = SQUINT_CONFIG.calibrationWarmupFrames
 	let holdStart = 0
+	let peakClarity = 0
+	let lastPeakTime = 0
 	let smoothFeatures: Features | null = null
 
 	const applyVisualState = (force = false) => {
@@ -422,12 +491,17 @@ function mountSquintExperiment(root: HTMLElement): SquintController {
 		const nearDelta = cal ? (f.near - cal.near.mean) / Math.max(cal.near.mean, 1e-5) : 0
 		const eyeDelta = cal ? (cal.eyes.mean - f.eyes) / Math.max(cal.eyes.mean, 1e-5) : 0
 		debugEl.textContent = [
-			cal ? 'baseline frozen' : `calibrating ${calibrationSamples.length}/${CALIBRATION_FRAMES}`,
-			`eyes  ${(eyeDelta * 100).toFixed(1)}% smaller${cal ? `  squint ${f.eyeSquint.toFixed(3)}` : ''}`,
-			`head  ${(nearDelta * 100).toFixed(1)}% closer`,
+			cal
+				? `baseline ready (drift=${SQUINT_CONFIG.baselineDriftAlpha})`
+				: `calibrating ${calibrationSamples.length}/${SQUINT_CONFIG.calibrationSampleFrames}`,
+			`eyes   ${(eyeDelta * 100).toFixed(1)}% smaller${cal ? `  squint ${f.eyeSquint.toFixed(3)}` : ''}`,
+			`head   ${(nearDelta * 100).toFixed(1)}% closer`,
 			`cheeks ${f.cheek.toFixed(3)}${cal ? `  Δ${(f.cheek - cal.cheek.mean).toFixed(3)}` : ''}  bones Δ${cal ? (f.lift - cal.lift.mean).toFixed(4) : '—'}`,
 			s
-				? `eye ${s.eyeCue.toFixed(2)}  head ${s.headCue.toFixed(2)}  cheek ${s.cheekCue.toFixed(2)}  score ${s.score.toFixed(2)}`
+				? `cues   eye ${s.eyeCue.toFixed(2)} (gate ${s.eyeGate.toFixed(2)})  cheek ${s.cheekCue.toFixed(2)}  head ${s.headCue.toFixed(2)}`
+				: '',
+			s
+				? `score  ${s.score.toFixed(2)}  target ${targetClarity.toFixed(2)}  clarity ${displayClarity.toFixed(2)}`
 				: '',
 			note
 		]
@@ -437,6 +511,8 @@ function mountSquintExperiment(root: HTMLElement): SquintController {
 
 	const resetTransientTracking = () => {
 		holdStart = 0
+		peakClarity = 0
+		lastPeakTime = 0
 		lastVideoTime = -1
 		lastInferTime = 0
 	}
@@ -466,34 +542,42 @@ function mountSquintExperiment(root: HTMLElement): SquintController {
 		lastFrameTime = 0
 	}
 
-	const loadLandmarker = async (): Promise<FaceLandmarker> => {
-		if (faceLandmarker) return faceLandmarker
+	const loadLandmarker = (): Promise<FaceLandmarker> => {
+		if (faceLandmarker) return Promise.resolve(faceLandmarker)
+		if (landmarkerPromise) return landmarkerPromise
 
-		const { FilesetResolver, FaceLandmarker: FaceLandmarkerCtor } =
-			await import('@mediapipe/tasks-vision')
-		const vision = await FilesetResolver.forVisionTasks(MEDIAPIPE_WASM_URL)
+		landmarkerPromise = (async () => {
+			const { FilesetResolver, FaceLandmarker: FaceLandmarkerCtor } =
+				await import('@mediapipe/tasks-vision')
+			const vision = await FilesetResolver.forVisionTasks(MEDIAPIPE_WASM_URL)
 
-		try {
-			return await FaceLandmarkerCtor.createFromOptions(vision, {
-				baseOptions: {
-					modelAssetPath: FACE_LANDMARKER_MODEL_URL,
-					delegate: 'GPU'
-				},
-				runningMode: 'VIDEO',
-				outputFaceBlendshapes: true,
-				numFaces: 1
-			})
-		} catch {
-			return await FaceLandmarkerCtor.createFromOptions(vision, {
-				baseOptions: {
-					modelAssetPath: FACE_LANDMARKER_MODEL_URL,
-					delegate: 'CPU'
-				},
-				runningMode: 'VIDEO',
-				outputFaceBlendshapes: true,
-				numFaces: 1
-			})
-		}
+			try {
+				return await FaceLandmarkerCtor.createFromOptions(vision, {
+					baseOptions: {
+						modelAssetPath: FACE_LANDMARKER_MODEL_URL,
+						delegate: 'GPU'
+					},
+					runningMode: 'VIDEO',
+					outputFaceBlendshapes: true,
+					numFaces: 1
+				})
+			} catch {
+				return await FaceLandmarkerCtor.createFromOptions(vision, {
+					baseOptions: {
+						modelAssetPath: FACE_LANDMARKER_MODEL_URL,
+						delegate: 'CPU'
+					},
+					runningMode: 'VIDEO',
+					outputFaceBlendshapes: true,
+					numFaces: 1
+				})
+			}
+		})().catch((err) => {
+			landmarkerPromise = null
+			throw err
+		})
+
+		return landmarkerPromise
 	}
 
 	let ensureAnimLoop: () => void = () => {}
@@ -501,6 +585,7 @@ function mountSquintExperiment(root: HTMLElement): SquintController {
 	const lockHiFi = (reason: LockReason) => {
 		lockReason = reason
 		holdStart = 0
+		peakClarity = 1
 		targetClarity = 1
 		stopWebcam()
 		updateLockUi()
@@ -511,8 +596,10 @@ function mountSquintExperiment(root: HTMLElement): SquintController {
 	const runInference = (now: number) => {
 		if (!webcamReady || lockReason !== null || isAnimatingGlasses || document.hidden) return
 		if (!video || !faceLandmarker || video.readyState < 2) return
-		if (video.currentTime === lastVideoTime || now - lastInferTime < MIN_INFER_INTERVAL_MS) return
+		if (video.currentTime === lastVideoTime || now - lastInferTime < SQUINT_CONFIG.minInferIntervalMs)
+			return
 
+		const inferDt = lastInferTime > 0 ? clamp(now - lastInferTime, 10, 120) : 33
 		lastVideoTime = video.currentTime
 		lastInferTime = now
 
@@ -529,34 +616,35 @@ function mountSquintExperiment(root: HTMLElement): SquintController {
 
 		if (!features) {
 			holdStart = 0
+			peakClarity = 0
 			targetClarity = 0
 			setHud('no-face', 'move face into view', { showRetry: false, showMeter: true })
 			renderDebug(null, null)
 			return
 		}
 
-		// 1. Grab a short baseline from whatever face is in frame. Gaze can be off.
+		// 1. Fast, blink-filtered personal baseline (~4 clean frames ≈ 130ms).
 		if (!calibration) {
 			targetClarity = 0
 			if (calibrationWarmup > 0) {
 				calibrationWarmup -= 1
-			} else {
+			} else if (features.blink < SQUINT_CONFIG.blinkGate) {
 				calibrationSamples.push(features)
 			}
 			if (meterEl) {
-				const progress = calibrationSamples.length / CALIBRATION_FRAMES
+				const progress = calibrationSamples.length / SQUINT_CONFIG.calibrationSampleFrames
 				meterEl.style.width = `${Math.round(progress * 100)}%`
 			}
-			setHud('loading', 'learning your face…', {
+			setHud('loading', 'calibrating…', {
 				showRetry: false,
 				showMeter: true
 			})
-			if (calibrationSamples.length >= CALIBRATION_FRAMES) {
+			if (calibrationSamples.length >= SQUINT_CONFIG.calibrationSampleFrames) {
 				calibration = buildCalibration(calibrationSamples)
 				smoothFeatures = { ...features }
 				calibrationSamples = []
 				if (meterEl) meterEl.style.width = '0%'
-				setHud('tracking', 'squint a little harder to focus', {
+				setHud('tracking', 'squint slightly to focus', {
 					showRetry: false,
 					showMeter: true
 				})
@@ -565,19 +653,19 @@ function mountSquintExperiment(root: HTMLElement): SquintController {
 			return
 		}
 
-		// A full blink is not "eyes a bit smaller". Leave the current clarity alone.
+		// A full blink is not a squint. Hold current clarity steady across the blink.
 		if (
-			features.blink >= BLINK_GATE ||
-			features.eyes < calibration.eyes.mean * BLINK_EAR_FRACTION
+			features.blink >= SQUINT_CONFIG.blinkGate ||
+			features.eyes < calibration.eyes.mean * SQUINT_CONFIG.blinkEarFraction
 		) {
 			renderDebug(features, scoreSquint(smoothFeatures ?? features, calibration), 'blink')
 			return
 		}
 
-		// Short smoothing so one noisy frame can't cross the line. The baseline
-		// itself stays at the calibration median and is never updated again.
+		// Frame-rate-independent exponential smoothing of raw facial features.
 		const prev = smoothFeatures ?? features
-		const blend = (current: number, next: number) => current + (next - current) * 0.5
+		const alpha = 1 - Math.exp(-inferDt / SQUINT_CONFIG.featureSmoothTauMs)
+		const blend = (current: number, next: number) => current + (next - current) * alpha
 		const smoothed: Features = {
 			cheek: blend(prev.cheek, features.cheek),
 			lift: blend(prev.lift, features.lift),
@@ -589,31 +677,51 @@ function mountSquintExperiment(root: HTMLElement): SquintController {
 		smoothFeatures = smoothed
 		const s = scoreSquint(smoothed, calibration)
 
-		// 2. One slight squint, held briefly, locks hi-fi for the rest of the visit.
-		if (s.score >= SQUINT_TRIGGER_SCORE) {
-			if (!holdStart) holdStart = now
-			if (now - holdStart >= SQUINT_HOLD_MS) {
-				renderDebug(smoothed, s, 'LOCKED')
-				lockHiFi('squint')
-				return
-			}
-		} else {
-			holdStart = 0
+		// Gently re-center baseline during neutral posture so shifting in a chair
+		// doesn't permanently skew detection, without ever chasing an active squint.
+		if (s.score < SQUINT_CONFIG.baselineDriftMaxScore && features.blink < 0.25) {
+			adaptNeutralBaseline(calibration, smoothed, SQUINT_CONFIG.baselineDriftAlpha)
 		}
 
-		const holdProgress = holdStart ? clamp((now - holdStart) / SQUINT_HOLD_MS, 0, 1) : 0
-		targetClarity = clamp(
-			smoothstep(SQUINT_PREVIEW_START, SQUINT_TRIGGER_SCORE, s.score) * 0.8 + holdProgress * 0.2,
-			0,
-			1
+		// Optional legacy lock mode (disabled by default for continuous live squinting).
+		if (SQUINT_CONFIG.lockOnSquint) {
+			if (s.score >= SQUINT_CONFIG.fullFocusScore) {
+				if (!holdStart) holdStart = now
+				if (now - holdStart >= SQUINT_CONFIG.squintLockHoldMs) {
+					renderDebug(smoothed, s, 'LOCKED')
+					lockHiFi('squint')
+					return
+				}
+			} else {
+				holdStart = 0
+			}
+		}
+
+		// 2. Continuous live clarity mapping with brief peak-release grace to avoid micro-jitter.
+		const rawClarity = smoothstep(
+			SQUINT_CONFIG.previewStartScore,
+			SQUINT_CONFIG.fullFocusScore,
+			s.score
 		)
 
-		if (holdStart) {
-			setHud('squinting', 'hold it…', { showRetry: false, showMeter: true })
-		} else if (targetClarity > 0.08) {
-			setHud('squinting', 'a little more…', { showRetry: false, showMeter: true })
+		if (rawClarity >= peakClarity - 0.04) {
+			peakClarity = Math.max(peakClarity, rawClarity)
+			lastPeakTime = now
+			targetClarity = rawClarity
+		} else if (now - lastPeakTime < SQUINT_CONFIG.releaseGraceMs) {
+			// Hold briefly so tiny facial twitches while reading don't flicker clarity.
+			targetClarity = Math.max(rawClarity, peakClarity)
 		} else {
-			setHud('tracking', 'squint a little harder to focus', { showRetry: false, showMeter: true })
+			peakClarity = rawClarity
+			targetClarity = rawClarity
+		}
+
+		if (targetClarity >= 0.92) {
+			setHud('squinting', 'in focus', { showRetry: false, showMeter: true })
+		} else if (targetClarity > 0.08) {
+			setHud('squinting', 'focusing…', { showRetry: false, showMeter: true })
+		} else {
+			setHud('tracking', 'squint slightly to focus', { showRetry: false, showMeter: true })
 		}
 		renderDebug(smoothed, s)
 	}
@@ -629,10 +737,10 @@ function mountSquintExperiment(root: HTMLElement): SquintController {
 
 		runInference(now)
 
-		// Frame-rate-independent exponential clarity interpolation (same feel on 60Hz & 120Hz)
+		// Frame-rate-independent asymmetric clarity interpolation (snappy focus in, gentle relax out)
 		const diff = targetClarity - displayClarity
 		if (Math.abs(diff) > 0.001) {
-			const tau = diff > 0 ? TAU_FOCUS_IN_MS : TAU_RELAX_OUT_MS
+			const tau = diff > 0 ? SQUINT_CONFIG.focusInTauMs : SQUINT_CONFIG.relaxOutTauMs
 			displayClarity = clamp(displayClarity + diff * (1 - Math.exp(-dt / tau)), 0, 1)
 			if (Math.abs(targetClarity - displayClarity) < 0.002) {
 				displayClarity = targetClarity
@@ -668,7 +776,9 @@ function mountSquintExperiment(root: HTMLElement): SquintController {
 			return
 		}
 
-		setHud('loading', 'requesting webcam...', { showRetry: false, showMeter: false })
+		// Kick off MediaPipe WASM + model download in parallel with the webcam prompt.
+		const pendingLandmarker = loadLandmarker()
+		setHud('loading', 'starting camera…', { showRetry: false, showMeter: false })
 
 		let stream: MediaStream
 		try {
@@ -705,10 +815,12 @@ function mountSquintExperiment(root: HTMLElement): SquintController {
 			return
 		}
 
-		setHud('loading', 'loading squint detector...', { showRetry: false, showMeter: false })
+		if (!faceLandmarker) {
+			setHud('loading', 'loading detector…', { showRetry: false, showMeter: false })
+		}
 
 		try {
-			const landmarker = await loadLandmarker()
+			const landmarker = await pendingLandmarker
 			if (disposed) {
 				landmarker.close()
 				return
@@ -731,7 +843,7 @@ function mountSquintExperiment(root: HTMLElement): SquintController {
 		webcamReady = true
 		setHud(
 			calibration ? 'tracking' : 'loading',
-			calibration ? 'squint a little harder to focus' : 'learning your face…',
+			calibration ? 'squint slightly to focus' : 'calibrating…',
 			{ showRetry: false, showMeter: true }
 		)
 		ensureAnimLoop()
@@ -754,7 +866,7 @@ function mountSquintExperiment(root: HTMLElement): SquintController {
 		rampTimer = window.setTimeout(() => {
 			if (disposed) return
 			lockHiFi('glasses')
-		}, POV_RAMP_START_MS)
+		}, SQUINT_CONFIG.povRampStartMs)
 
 		animEndTimer = window.setTimeout(() => {
 			if (disposed) return
@@ -763,7 +875,7 @@ function mountSquintExperiment(root: HTMLElement): SquintController {
 			displayClarity = 1
 			targetClarity = 1
 			applyVisualState(true)
-		}, POV_ANIMATION_END_MS)
+		}, SQUINT_CONFIG.povAnimationEndMs)
 	}
 
 	const handleReset = () => {
@@ -772,7 +884,7 @@ function mountSquintExperiment(root: HTMLElement): SquintController {
 		targetClarity = 0
 		calibration = null
 		calibrationSamples = []
-		calibrationWarmup = CALIBRATION_WARMUP
+		calibrationWarmup = SQUINT_CONFIG.calibrationWarmupFrames
 		smoothFeatures = null
 		updateLockUi()
 		applyVisualState(true)
@@ -797,7 +909,7 @@ function mountSquintExperiment(root: HTMLElement): SquintController {
 	revealTimer = window.setTimeout(() => {
 		if (disposed || !wearBtn) return
 		wearBtn.dataset.ready = 'true'
-	}, GLASSES_REVEAL_DELAY_MS)
+	}, SQUINT_CONFIG.glassesRevealDelayMs)
 
 	// Immediately request webcam access on page load
 	void startWebcamSquintDetection()
@@ -822,6 +934,7 @@ function mountSquintExperiment(root: HTMLElement): SquintController {
 				}
 				faceLandmarker = null
 			}
+			landmarkerPromise = null
 		}
 	}
 }
