@@ -16,6 +16,9 @@ const FACE_LANDMARKER_MODEL_URL =
  */
 export const SQUINT_CONFIG = {
 	// --- Inference & Timing ---
+	/** Ideal webcam capture resolution (640x480 feeds FaceMesh's 256x256 face crop cleanly). */
+	cameraWidth: 640,
+	cameraHeight: 480,
 	/** Minimum interval between MediaPipe inference frames (ms). ~33ms ≈ 30fps. */
 	minInferIntervalMs: 26,
 	/** Delay before revealing the top-right "Wear glasses" fallback button (ms). */
@@ -784,6 +787,7 @@ function mountSquintExperiment(root: HTMLElement): SquintController {
 
 		// Kick off MediaPipe WASM + model download in parallel with the webcam prompt.
 		const pendingLandmarker = loadLandmarker()
+		void pendingLandmarker.catch(() => {})
 		setHud('loading', 'starting camera…', { showRetry: false, showMeter: false })
 
 		let stream: MediaStream
@@ -791,8 +795,8 @@ function mountSquintExperiment(root: HTMLElement): SquintController {
 			stream = await navigator.mediaDevices.getUserMedia({
 				video: {
 					facingMode: 'user',
-					width: { ideal: 320 },
-					height: { ideal: 240 },
+					width: { ideal: SQUINT_CONFIG.cameraWidth },
+					height: { ideal: SQUINT_CONFIG.cameraHeight },
 					frameRate: { ideal: 30, max: 30 }
 				},
 				audio: false

@@ -339,6 +339,14 @@ const standaloneProjects: StandaloneProject[] = [
 			title='Squint Experiment'
 			description='A playful lo-fi to hi-fi portfolio experiment — squint at your webcam or put on glasses to bring everything into focus.'
 		/>
+		<link rel='preconnect' href='https://cdn.jsdelivr.net' crossorigin />
+		<link rel='preconnect' href='https://storage.googleapis.com' crossorigin />
+		<link
+			rel='preload'
+			href='https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'
+			as='fetch'
+			crossorigin='anonymous'
+		/>
 		<ProviderAnimations />
 	</head>
 
