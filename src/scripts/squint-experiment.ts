@@ -32,42 +32,46 @@ export const SQUINT_CONFIG = {
 	calibrationSampleFrames: 4,
 	/**
 	 * Gentle neutral-pose drift adaptation (0 = frozen baseline forever).
-	 * Only adapts when score < baselineDriftMaxScore and not blinking, so posture
-	 * shifts re-center over a few seconds without chasing an active squint.
+	 * Only adapts when score < baselineDriftMaxScore and not blinking, so reading
+	 * gaze / posture shifts re-center without chasing an active squint.
 	 */
-	baselineDriftAlpha: 0.015,
-	baselineDriftMaxScore: 0.14,
+	baselineDriftAlpha: 0.008,
+	baselineDriftMaxScore: 0.28,
 
 	// --- Slight-Squint Detection ---
 	/** Score where the Lo-Fi -> Hi-Fi optical crossfade begins. */
-	previewStartScore: 0.22,
+	previewStartScore: 0.38,
 	/** Score that reaches full 1.0 Hi-Fi clarity. */
-	fullFocusScore: 0.82,
+	fullFocusScore: 0.88,
 	/** Multiplier on baseline MAD spread when normalizing per-channel deltas. */
-	cueSpreadMultiplier: 1.8,
+	cueSpreadMultiplier: 2.0,
 
-	/** Eye aperture shrink fraction that counts as a slight squint (0.075 = 7.5% narrower). */
-	eyeNarrowFraction: 0.075,
+	/** Eye aperture shrink fraction that counts as a squint (0.11 = 11% narrower). */
+	eyeNarrowFraction: 0.11,
+	/** Dampen raw eyelid aperture vs. MediaPipe eyeSquint so looking down doesn't fake a squint. */
+	eyeLidOnlyScale: 0.65,
 	/** MediaPipe eyeSquint blendshape rise that counts as a slight squint. */
-	eyeSquintMinDelta: 0.065,
+	eyeSquintMinDelta: 0.09,
 	/** Cheek-squint blendshape rise that counts as slight cheekbone engagement. */
-	cheekMinDelta: 0.05,
+	cheekMinDelta: 0.07,
 	/** Geometric cheekbone lift (fraction of face width) for slight cheek engagement. */
-	liftMinDelta: 0.0045,
+	liftMinDelta: 0.006,
 	/** Face-size growth fraction for leaning slightly closer (optional bonus cue). */
-	headCloserFraction: 0.05,
+	headCloserFraction: 0.055,
 
 	/**
 	 * Channel weights.
-	 * Eyes are the primary driver; cheeks corroborate; leaning closer is an additive bonus.
-	 * Cheek and head cues are gated by `eyeGate` so smiling or leaning in with wide-open
-	 * eyes won't falsely focus the page.
+	 * No single channel alone can reach `fullFocusScore`:
+	 * - Eyes are primary (0.45 * 1.25 max = 0.56 < 0.88)
+	 * - Cheeks corroborate (0.35) and leaning closer is a bonus (0.25)
+	 * - Both cheek and head are gated by `eyeGate` so smiling or leaning with
+	 *   wide-open eyes cannot trigger focus.
 	 */
-	eyeWeight: 0.58,
-	cheekWeight: 0.32,
-	headBonusWeight: 0.22,
-	eyeGateStart: 0.12,
-	eyeGateFull: 0.45,
+	eyeWeight: 0.45,
+	cheekWeight: 0.35,
+	headBonusWeight: 0.25,
+	eyeGateStart: 0.2,
+	eyeGateFull: 0.55,
 
 	// --- Blink Rejection ---
 	/** MediaPipe eyeBlink average above which a frame is treated as a blink. */
@@ -81,9 +85,9 @@ export const SQUINT_CONFIG = {
 	/** Optical clarity time constant when focusing IN (Lo-Fi -> Hi-Fi, ms). */
 	focusInTauMs: 65,
 	/** Optical clarity time constant when relaxing OUT (Hi-Fi -> Lo-Fi, ms). */
-	relaxOutTauMs: 260,
+	relaxOutTauMs: 160,
 	/** Brief hold before relaxing down from a peak squint (prevents micro-jitter, ms). */
-	releaseGraceMs: 180,
+	releaseGraceMs: 80,
 	/**
 	 * When false (default), squinting is live & continuous: Hi-Fi stays sharp while
 	 * squinting and dissolves back to Lo-Fi when you relax. Set true to lock Hi-Fi
@@ -325,7 +329,7 @@ function adaptNeutralBaseline(cal: Calibration, f: Features, alpha: number) {
 }
 
 /** 1.0 means a clear slight movement. Extra effort saturates cleanly. */
-function slight(delta: number, spread: number, minDelta: number, cap = 1.35): number {
+function slight(delta: number, spread: number, minDelta: number, cap = 1.25): number {
 	return clamp(delta / Math.max(SQUINT_CONFIG.cueSpreadMultiplier * spread, minDelta), 0, cap)
 }
 
@@ -333,14 +337,16 @@ function scoreSquint(f: Features, cal: Calibration): SquintScore {
 	const eyeFromLids = slight(
 		cal.eyes.mean - f.eyes,
 		cal.eyes.spread,
-		Math.max(cal.eyes.mean * SQUINT_CONFIG.eyeNarrowFraction, 0.009)
+		Math.max(cal.eyes.mean * SQUINT_CONFIG.eyeNarrowFraction, 0.012)
 	)
 	const eyeFromModel = slight(
 		f.eyeSquint - cal.eyeSquint.mean,
 		cal.eyeSquint.spread,
 		SQUINT_CONFIG.eyeSquintMinDelta
 	)
-	const eyeCue = Math.max(eyeFromLids, eyeFromModel)
+	// Raw eyelid aperture drops when simply looking down at the page; MediaPipe's
+	// eyeSquint blendshape specifically tracks lower-lid squint tension.
+	const eyeCue = Math.max(eyeFromModel, eyeFromLids * SQUINT_CONFIG.eyeLidOnlyScale)
 
 	const headCue = slight(
 		f.near - cal.near.mean,
